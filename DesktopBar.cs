@@ -382,7 +382,7 @@ internal sealed partial class DesktopBar : Form {
                 var data=values.GetValueOrDefault(id);
                 if(id=="Bateria" && data?.Devices is not {Length:>0})data=LocalBatteries.Pending;
                 float width=SensorWidth(id)>0 ? 42+(id==expandedSensor?sensorExtra:0) : id switch{"Rede"=>205,
-                    "Codex"=>162,"Bateria"=>12+76*data!.Devices!.Length,_=>140};
+                    "Codex"=>162,"Bateria"=>12+76*data!.Devices!.Length+(HasPods(data.Devices)?36:0),_=>140};
                 cards.Add(new(id,width,[],data));
             }
         }
@@ -834,7 +834,9 @@ internal sealed partial class DesktopBar : Form {
     }
     protected override void Dispose(bool disposing){
         if(disposing){
-            games?.Close();quotaTimer.Dispose();samples.Dispose();motion.Dispose();pointerWatch.Dispose();sensorTimer.Dispose();shortcutMotion.Dispose();tray.Visible=false;tray.Dispose();menu.Dispose();tips.Dispose();
+            games?.Close();quotaTimer.Dispose();samples.Dispose();motion.Dispose();pointerWatch.Dispose();
+            if(!podStop.IsCancellationRequested){podStop.Cancel();podStop.Dispose();}
+            podView?.Dispose();sensorTimer.Dispose();shortcutMotion.Dispose();tray.Visible=false;tray.Dispose();menu.Dispose();tips.Dispose();
             foreach(var b in icons.Values)b?.Dispose();
             soundPanel?.Close();audio.Dispose();spotify.Dispose();sampler.Dispose();shadows.Dispose();layer.Dispose();
             foreach(var halo in batteryHalos.Values)halo.Dispose();batteryHalos.Clear();

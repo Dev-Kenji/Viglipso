@@ -97,6 +97,7 @@ internal sealed partial class DesktopBar {
     void DrawBatteries(Graphics g,RectangleF box,BatteryDevice[] devices,Color ink){
         using var font=current.IconesBatteryHub?new Font("Segoe Fluent Icons",16,FontStyle.Regular,GraphicsUnit.Pixel):null;
         using var fallback=font!=null&&font.Name!="Segoe Fluent Icons"?new Font("Segoe MDL2 Assets",16,FontStyle.Regular,GraphicsUnit.Pixel):null;
+        if(HasPods(devices))DrawPodButton(g,box,ink);
         var labels=font==null?null:BatteryLabels(devices);
         float left=box.Left+6;
         for(int i=0;i<devices.Length;i++){

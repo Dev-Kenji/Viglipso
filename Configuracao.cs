@@ -530,7 +530,7 @@ internal sealed partial class SettingsForm : Form {
         LoadTowns(true);
         rows.Controls.Add(note);
         var update=UpdateButton();
-        rows.Controls.Add(SettingRow("Viglipso 1.3.0",update));
+        rows.Controls.Add(SettingRow("Viglipso 1.4.0",update));
         page.Controls.Add(rows);
         return page;
     }

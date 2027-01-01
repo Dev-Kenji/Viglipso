@@ -2,6 +2,55 @@
 
 No Windows 11 x64, extraia o ZIP da [release](https://github.com/Dev-Kenji/Viglipso/releases/latest) em uma pasta com permissão de escrita. O .NET já está incluído. Execute Viglipso.exe. Se já houver uma instância aberta, use o ícone na bandeja do Windows. Para sair, clique com o botão direito e escolha Fechar painel.
 
+## AirPods Pro
+
+### Conectar ao Windows
+
+1. Ative o Bluetooth em **Configurações → Bluetooth e dispositivos**. Abra o estojo com os dois fones dentro e coloque-o em modo de emparelhamento até a luz piscar em branco. Nos estojos com botão traseiro, mantenha-o pressionado. Para outros modelos, siga o [guia da Apple](https://support.apple.com/pt-br/guide/airpods/dev499c9718b/web).
+2. Escolha **Adicionar dispositivo → Bluetooth**, selecione o par e confirme que o Windows reproduz áudio nos fones.
+3. No Viglipso, dê dois cliques no ícone da bandeja. Em **Painéis**, habilite **Baterias** e salve.
+
+### Escolher o par no Viglipso
+
+Com os AirPods conectados, abra o **Windows PowerShell** como usuário comum. Execute o bloco inteiro. Ele lista os nomes dos dispositivos Bluetooth clássicos, pede o número do par e grava somente a variável de usuário `VIGLIPSO_AIRPODS_ADDRESS`. Se não reconhecer o nome, pressione Enter para cancelar.
+
+```powershell
+$pares = @(Get-PnpDevice -Class Bluetooth -PresentOnly |
+    Where-Object { $_.InstanceId -match '^BTHENUM\\DEV_([A-F0-9]{12})\\' })
+for ($i = 0; $i -lt $pares.Count; $i++) {
+    Write-Host ($i + 1) $pares[$i].FriendlyName
+}
+if ($pares.Count -eq 0) {
+    Write-Host 'Conecte os AirPods pelo Bluetooth e tente de novo.'
+} else {
+    $n = 0
+    if ([int]::TryParse((Read-Host 'Número dos AirPods'), [ref]$n) -and $n -ge 1 -and $n -le $pares.Count) {
+        $id = $pares[$n - 1].InstanceId
+        if ($id -match '^BTHENUM\\DEV_([A-F0-9]{12})\\') {
+            [Environment]::SetEnvironmentVariable('VIGLIPSO_AIRPODS_ADDRESS', $Matches[1], 'User')
+            Write-Host 'Par salvo. Feche o Viglipso pela bandeja e abra pelo Explorador.'
+        }
+    }
+}
+```
+
+**Feche o painel pela bandeja e abra o Viglipso.exe pelo Explorador.** Para trocar de par, repita a seleção. Para remover o vínculo, exclua a variável em **Editar as variáveis de ambiente da sua conta** e reabra o painel.
+
+### Como funciona o reconhecimento
+
+O Viglipso consulta o Windows pelo endereço Bluetooth clássico de 12 dígitos hexadecimais salvo na sua conta. O nome serve para escolher o par. O controle de ruído envia o endereço ao serviço local WPods. O endereço é um identificador pessoal acessível aos programas da conta. Não compartilhe a variável, capturas ou logs com esse dado.
+
+A bateria funciona separadamente. Com o par conectado, o painel estima a carga por anúncios Bluetooth LE de AirPods Pro compatíveis próximos. Anúncios semelhantes podem interferir. Um traço indica leitura indisponível ou vencida. A carga do estojo pode aparecer ao abrir a tampa.
+
+### Controle de ruído
+
+- Instale separadamente o [WPods](https://github.com/FPNDev/wpods) se quiser controlar os modos. A integração foi testada com a versão 0.4.5. O instalador requer administrador, instala serviço e drivers USB/IP, pode interromper o Bluetooth e solicitar reinicialização. Confira a compatibilidade do adaptador e tenha uma alternativa para mouse e teclado Bluetooth. O Viglipso não instala esses componentes.
+- Mantenha o serviço **WPodsService** em execução. Se o canal estiver ocupado, saia do aplicativo WPods pela bandeja e deixe o serviço ativo. A integração usa um canal local interno do WPods que pode mudar em versões futuras.
+- Coloque os dois fones e clique nos ajustes ao lado do estojo. Escolha **Cancelamento**, **Transparência** ou **Adaptativo**. **Mais ambiente**, **Equilibrado** e **Mais isolamento** ativam o Adaptativo com a intensidade escolhida. O modelo e o firmware precisam oferecer suporte.
+- Aguarde a confirmação. O destaque indica o estado lido nos fones. Clique na seta circular para consultar de novo, por exemplo, após mudar o modo pela haste. Esc fecha a janela.
+- Se não houver resposta, confira a conexão de áudio, a seleção do par e o serviço. Reconecte os fones e atualize. A bateria pode funcionar mesmo quando o controle está indisponível.
+
+
 ## Personalizar
 Dê dois cliques no ícone da bandeja. Ctrl+K pesquisa as seções, inclusive sem acentos. Enter abre o primeiro resultado e Esc limpa a busca. Em Geral, configure a inicialização com o Windows e os gráficos de CPU e GPU. Em Painéis, selecione uma linha para mudar sua ordem ou use o interruptor para ocultá-la.
 

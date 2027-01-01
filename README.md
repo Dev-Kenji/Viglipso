@@ -1,4 +1,4 @@
-﻿![Viglipso — Seu sistema. Em tempo real.](Marca/GitHub/Viglipso-banner.png)
+![Viglipso — Seu sistema. Em tempo real.](Marca/GitHub/Viglipso-banner.png)
 
 # Viglipso
 
@@ -8,9 +8,11 @@ Fork independente de [PainelDesktop 1.2.3](https://github.com/Candidon7/PainelDe
 
 [Manual](MANUAL.md) · [Guia da marca](Marca/Guia.md) · [Estudo visual do painel](Marca/Normal.png)
 
+**Novo na versão 1.4.0** — [Controle de ruído dos AirPods Pro](MANUAL.md#airpods-pro) com Cancelamento, Transparência e três intensidades do Adaptativo. Requer o serviço opcional [WPods](https://github.com/FPNDev/wpods), instalado à parte.
+
 ## Baixar e abrir
 
-[Baixar Viglipso 1.3.0 para Windows x64](https://github.com/Dev-Kenji/Viglipso/releases/download/v1.3.0/Viglipso-1.3.0-win-x64.zip) · [Notas e SHA-256](https://github.com/Dev-Kenji/Viglipso/releases/tag/v1.3.0)
+[Baixar Viglipso 1.4.0 para Windows x64](https://github.com/Dev-Kenji/Viglipso/releases/download/v1.4.0/Viglipso-1.4.0-win-x64.zip) · [Notas e SHA-256](https://github.com/Dev-Kenji/Viglipso/releases/tag/v1.4.0)
 
 Extraia o ZIP completo em uma pasta de sua conta e abra **Viglipso.exe**. O pacote inclui o .NET. Não requer instalação nem privilégios de administrador. O executável não tem assinatura digital.
 
@@ -41,7 +43,7 @@ Para executar em outro computador, copie a pasta publicada inteira para um local
 | Uso da GPU | HWiNFO ou contadores do Windows quando disponíveis. |
 | Temperaturas de CPU, GPU, hotspot, chipset e disco | Recomendamos [HWiNFO64](https://www.hwinfo.com/download/) em modo de sensores. Use memória compartilhada ou relatórios do Gadget conforme o [manual](MANUAL.md#hwinfo64-e-batteryhub). Alguns sensores dependem do hardware e do modo de leitura. |
 | Mouse Logitech G502 X PLUS | [Logitech G HUB](https://www.logitechg.com/pt-br/software/ghub) em execução. O painel tenta a interface local e, como alternativa, o último valor salvo. |
-| AirPods Pro compatíveis | Bluetooth do Windows. Para ativar, configure localmente a variável de usuário VIGLIPSO_AIRPODS_ADDRESS com os 12 dígitos hexadecimais do endereço Bluetooth e reinicie o painel. A verificação de conexão usa esse endereço. Anúncios BLE de aparelhos próximos podem interferir. Não publique o endereço. |
+| AirPods Pro compatíveis | [Conexão e reconhecimento](MANUAL.md#airpods-pro) pelo endereço Bluetooth local. A bateria é estimada via BLE. O controle de ruído usa o WPods. |
 | Outros periféricos | [BatteryHub](https://github.com/krisgfx9/Wireless-Device-Battery-Monitor) com integração que atualize %LOCALAPPDATA%\WirelessBattery\status.json. A instalação padrão pode não gerar esse arquivo. |
 | Cotas | [Codex CLI](https://developers.openai.com/codex/cli/) ou sessões locais compatíveis. O detalhamento adicional usa o CLI do [T3 Code](https://github.com/pingdotgg/t3code) configurado. |
 | Música | [Spotify para Windows](https://www.spotify.com/download/windows/) e sessão de mídia ativa. Alguns comandos dependem de spotify_cli.exe. |

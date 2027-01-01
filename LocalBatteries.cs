@@ -85,10 +85,15 @@ internal sealed class LocalBatteries : IDisposable {
         [MarshalAs(UnmanagedType.ByValTStr,SizeConst=248)] public string Name;
     }
     [DllImport("BluetoothApis.dll")] static extern uint BluetoothGetDeviceInfo(nint radio,ref DeviceInfo info);
-    static bool Connected(){
+    internal static bool TryPodAddress(out ulong address){
+        address=0;
         var raw=Environment.GetEnvironmentVariable("VIGLIPSO_AIRPODS_ADDRESS")?.Replace(":","").Replace("-","");
         if(raw is not {Length:12} || !ulong.TryParse(raw,System.Globalization.NumberStyles.AllowHexSpecifier,
-            System.Globalization.CultureInfo.InvariantCulture,out var address) || address==0)return false;
+            System.Globalization.CultureInfo.InvariantCulture,out address) || address==0 || address==0xFFFFFFFFFFFF)return false;
+        return true;
+    }
+    static bool Connected(){
+        if(!TryPodAddress(out var address))return false;
         var info=new DeviceInfo{Size=(uint)Marshal.SizeOf<DeviceInfo>(),Address=address};
         return BluetoothGetDeviceInfo(0,ref info)==0 && info.Connected!=0;
     }
