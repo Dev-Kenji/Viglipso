@@ -99,7 +99,7 @@ internal sealed partial class DesktopBar {
         g.SetClip(new RectangleF(0,0,w,h*t));
         g.TranslateTransform(0,-10*(1-t));
         bool light=ink.GetBrightness()<.4f;
-        Color accent=light?Color.FromArgb(91,66,180):violet;
+        Color accent=IsPulso("Codex")?Pulso.Cyan:light?Color.FromArgb(91,66,180):violet;
         Fill(g,new(0,0,w,h),14,Alpha(background,252));
         Stroke(g,new(1,1,w-2,h-2),14,Alpha(ink,50));
         DrawText(g,"Limites do T3 Code",bold,ink,new(16,6,w-112,32));

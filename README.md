@@ -4,22 +4,34 @@
 
 Painel para Windows 11 x64 com sensores compactos, alertas de temperatura, menu de jogos e integrações opcionais. Passe o mouse sobre CPU, GPU, RAM ou disco para abrir os dados. Afaste o cursor para recolher o bloco.
 
-Fork independente de [PainelDesktop 1.2.3](https://github.com/Candidon7/PainelDesktop) de CandidoN7. Esta distribuição contém código-fonte. Use uma pasta separada da instalação original.
+Fork independente de [PainelDesktop 1.2.3](https://github.com/Candidon7/PainelDesktop) de CandidoN7. Use uma pasta separada da instalação original.
 
 [Manual](MANUAL.md) · [Guia da marca](Marca/Guia.md) · [Estudo visual do painel](Marca/Normal.png)
 
-A prévia Pulso é um protótipo com dados simulados. O aplicativo mantém os temas do projeto original.
+## Baixar e abrir
 
-## Compilar e executar
+[Baixar Viglipso 1.3.0 para Windows x64](https://github.com/Dev-Kenji/Viglipso/releases/download/v1.3.0/Viglipso-1.3.0-win-x64.zip) · [Notas e SHA-256](https://github.com/Dev-Kenji/Viglipso/releases/tag/v1.3.0)
+
+Extraia o ZIP completo em uma pasta de sua conta e abra **Viglipso.exe**. O pacote inclui o .NET. Não requer instalação nem privilégios de administrador. O executável não tem assinatura digital.
+
+Pulso é o tema inicial em instalações novas. Para usá-lo com preferências existentes, clique duas vezes no ícone da bandeja e escolha **Temas → Barra inteira → Pulso → Salvar e fechar**. Use **Herdar** nos blocos com personalização individual para que acompanhem a barra.
+
+![Barra compacta com o tema Pulso](Marca/Barra.png)
+
+![Sensor da CPU expandido em estado de alerta](Marca/Alerta.png)
+
+Imagens renderizadas pelo aplicativo com leituras simuladas. Os alertas são referências visuais. Consulte o manual para os limites e as fontes de dados.
+
+## Compilar a partir do código (opcional)
 
 Instale o [SDK .NET 10 x64](https://dotnet.microsoft.com/pt-br/download/dotnet/10.0). Abra o PowerShell na pasta do projeto.
 
 ```powershell
-dotnet publish .\Viglipso.csproj -c Release -r win-x64 --self-contained false -o .\bin\Viglipso
+dotnet publish .\Viglipso.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -o .\bin\Viglipso
 .\bin\Viglipso\Viglipso.exe
 ```
 
-Para executar em outro computador, copie a pasta publicada inteira para um local com permissão de escrita e instale o [.NET Desktop Runtime 10 x64](https://dotnet.microsoft.com/pt-br/download/dotnet/10.0). Clique duas vezes no ícone da bandeja para personalizar os blocos.
+Para executar em outro computador, copie a pasta publicada inteira para um local com permissão de escrita. Clique duas vezes no ícone da bandeja para personalizar os blocos.
 
 ## O que instalar para cada métrica
 

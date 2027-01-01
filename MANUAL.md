@@ -1,11 +1,11 @@
 # Viglipso para Windows
 
-Compile conforme o [README](README.md) e use uma pasta com permissão de escrita. Use Windows 11 x64 com .NET Desktop Runtime 10 x64. Execute Viglipso.exe. Se já houver uma instância aberta, use o ícone na bandeja do Windows. Para sair, clique com o botão direito e escolha Fechar painel.
+No Windows 11 x64, extraia o ZIP da [release](https://github.com/Dev-Kenji/Viglipso/releases/latest) em uma pasta com permissão de escrita. O .NET já está incluído. Execute Viglipso.exe. Se já houver uma instância aberta, use o ícone na bandeja do Windows. Para sair, clique com o botão direito e escolha Fechar painel.
 
 ## Personalizar
 Dê dois cliques no ícone da bandeja. Ctrl+K pesquisa as seções, inclusive sem acentos. Enter abre o primeiro resultado e Esc limpa a busca. Em Geral, configure a inicialização com o Windows e os gráficos de CPU e GPU. Em Painéis, selecione uma linha para mudar sua ordem ou use o interruptor para ocultá-la.
 
-Em Temas, escolha o destino e passe o mouse sobre as cores para experimentar na amostra. Clique para escolher. Em Aparência, Sombra e Posição, use o controle ou digite valores com vírgula ou ponto. As setas ajustam um passo. Valores inválidos ficam em vermelho e voltam ao último valor aceito quando o campo perde o foco. Aplicar exibe a prévia. Salvar e fechar grava os ajustes. Cancelar descarta a prévia.
+Pulso é o tema padrão. O ciano indica o estado normal, o laranja sinaliza atenção e o vermelho indica alerta crítico. Em Temas, escolha o destino e passe o mouse sobre as cores para experimentar na amostra. Clique para escolher. Em Aparência, Sombra e Posição, use o controle ou digite valores com vírgula ou ponto. As setas ajustam um passo. Valores inválidos ficam em vermelho e voltam ao último valor aceito quando o campo perde o foco. Aplicar exibe a prévia. Salvar e fechar grava os ajustes. Cancelar descarta a prévia.
 
 ## Barra
 - Passe o mouse sobre CPU, GPU, memória ou disco para abrir as leituras. CPU e GPU também mostram até 40 amostras quando os gráficos estão ativos. O ícone e o contorno ficam laranja/vermelho a partir de 80/90 °C na CPU ou PCH, 75/85 °C na GPU, 90/100 °C no hotspot e 60/70 °C no disco. São referências visuais. A memória não tem leitura térmica. Sensores dependem da configuração local do HWiNFO.
@@ -25,7 +25,7 @@ Role a roda do mouse sobre a capa ou a barra de tempo para avançar ou voltar 5 
 
 ## HWiNFO64 e BatteryHub
 
-### Adaptação local da versão 1.2.3
+### Sensores do Viglipso
 
 Mantenha os sensores do HWiNFO64 em execução, mesmo que minimizados. Quando a memória compartilhada está desligada ou sem dados válidos, esta versão lê o HWiNFO Gadget no Registro do usuário. O painel ignora dados sem atualização há mais de 30 segundos. O Gadget funciona com Shared Memory Support desativado.
 

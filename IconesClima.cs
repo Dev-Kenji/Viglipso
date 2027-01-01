@@ -7,9 +7,9 @@ internal sealed partial class DesktopBar {
             DrawText(g,status,bold,ink,box,true);
             return;
         }
-        PaintWeather(g,box,ink,forecast,bold);
+        PaintWeather(g,box,ink,forecast,bold,IsPulso("Clima"));
     }
-    internal static void PaintWeather(Graphics g,RectangleF box,Color ink,Weather w,Font font){
+    internal static void PaintWeather(Graphics g,RectangleF box,Color ink,Weather w,Font font,bool pulse){
         string text=$"{w.Temperature:0} °C   {w.Label}";
         float width=Math.Min(box.Width-48,g.MeasureString(text,font).Width+2);
         float x=box.X+(box.Width-width-34)/2;
@@ -36,7 +36,7 @@ internal sealed partial class DesktopBar {
                 moon.AddBezier(16,3,1,1,-2,24,14,25);
                 moon.AddBezier(14,25,20,25,24,22,25,17);
                 moon.AddBezier(25,17,15,21,9,10,16,3);
-                using var silver=new SolidBrush(light?Color.SlateBlue:Color.FromArgb(211,225,255));
+                using var silver=new SolidBrush(pulse?Pulso.Cyan:light?Color.SlateBlue:Color.FromArgb(211,225,255));
                 g.FillPath(silver,moon);
                 g.FillPolygon(silver,new Point[]{new(22,2),new(23,6),new(26,7),new(23,8),new(22,11),new(21,8),new(18,7),new(21,6)});
             }
@@ -50,9 +50,9 @@ internal sealed partial class DesktopBar {
             cloud.AddBezier(7,7,9,-1,20,0,21,8);
             cloud.AddBezier(21,8,28,7,29,17,22,17);
             cloud.CloseFigure();
-            using var fill=new LinearGradientBrush(new Rectangle(0,1,28,17),Color.White,light?Color.SteelBlue:Color.FromArgb(157,194,235),90f);
+            using var fill=new LinearGradientBrush(new Rectangle(0,1,28,17),Color.White,pulse?Pulso.Cyan:light?Color.SteelBlue:Color.FromArgb(157,194,235),90f);
             g.FillPath(fill,cloud);
-            using var pen=new Pen(light?Color.RoyalBlue:Color.FromArgb(103,209,255),1.7f){StartCap=LineCap.Round,EndCap=LineCap.Round};
+            using var pen=new Pen(pulse?Pulso.Cyan:light?Color.RoyalBlue:Color.FromArgb(103,209,255),1.7f){StartCap=LineCap.Round,EndCap=LineCap.Round};
             if(fog){
                 g.DrawLine(pen,4,20,22,20);g.DrawLine(pen,8,24,25,24);
             }else if(w.Code>=95){

@@ -112,7 +112,7 @@ internal sealed class Sampler : IDisposable {
         try{
             proc.Start();
             proc.BeginErrorReadLine();
-            await proc.StandardInput.WriteLineAsync("""{"id":1,"method":"initialize","params":{"clientInfo":{"name":"painel","version":"1.2.3"}}}""");
+            await proc.StandardInput.WriteLineAsync("""{"id":1,"method":"initialize","params":{"clientInfo":{"name":"viglipso","version":"1.3.0"}}}""");
             while(await proc.StandardOutput.ReadLineAsync(timeout.Token) is string line){
                 using var doc=JsonDocument.Parse(line);
                 var root=doc.RootElement;

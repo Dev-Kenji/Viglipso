@@ -23,7 +23,7 @@ internal sealed class Settings {
     public bool LuzDaCapa {get;set;}=true;
     public bool Cristal {get;set;}
     public bool ModoVidro {get;set;}
-    public double Opacidade {get;set;}=.78;
+    public double Opacidade {get;set;}=Pulso.Opacity;
     public double Sombra {get;set;}=.23;
     public double SombraHorizontal {get;set;}
     public string CorSombra {get;set;}="#000815";
@@ -35,8 +35,8 @@ internal sealed class Settings {
     public double Deslocamento {get;set;}
     public string Posicao {get;set;}="Centro";
     public string Monitor {get;set;}="";
-    public string Fundo {get;set;}="#1A2A3F";
-    public string Texto {get;set;}="#F0F5FC";
+    public string Fundo {get;set;}=Pulso.Base;
+    public string Texto {get;set;}="#F5FAFF";
     public List<string> Ordem {get;set;}=[];
     public Dictionary<string,bool> Visiveis {get;set;}=[];
     public List<Shortcut> Atalhos {get;set;}=[];

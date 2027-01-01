@@ -42,7 +42,7 @@ internal sealed partial class SettingsForm {
         rows.Controls.Add(sample);
         string? Key()=>picker.SelectedIndex==0?null:Settings.Defaults[picker.SelectedIndex-1];
         Finish Active()=>Key() is string key&&model.Overrides.TryGetValue(key,out var f)?f:Finish.From(model);
-        var line=Actions();line.Dock=DockStyle.None;line.Width=655;line.Height=151;line.WrapContents=true;
+        var line=Actions();line.Dock=DockStyle.None;line.Width=655;line.Height=201;line.WrapContents=true;
         rows.Controls.Add(line);
         var options=new Panel{Width=655,Height=61};rows.Controls.Add(options);
         void RefreshDemo(){
@@ -63,7 +63,7 @@ internal sealed partial class SettingsForm {
             while(options.Controls.Count>0)options.Controls[0].Dispose();
             Slider(options,"Opacidade",5,100,1,Active().Opacity*100,v=>Set(Active() with{Opacity=v/100}),"%");
         }
-        foreach(var (name,color,style,alpha) in new[]{("Noite","#132238",0,.92),("Oceano","#103954",1,.82),("Aurora","#30294D",2,.77),("Jade","#103C3B",2,.81),
+        foreach(var (name,color,style,alpha) in new[]{("Pulso",Pulso.Base,0,Pulso.Opacity),("Noite","#132238",0,.92),("Oceano","#103954",1,.82),("Aurora","#30294D",2,.77),("Jade","#103C3B",2,.81),
             ("Grafite","#1C1B1A",0,.96),("Âmbar","#593317",1,.88),("Rubi","#561F37",2,.85),
             ("Branco","#FFFFFF",0,1.0),("Marfim","#FFF4D8",1,.97),("Gelo","#D6F0FF",2,.98),("Original","#1A2A3F",1,.78)}){
             var finish=new Finish(color,style,alpha);

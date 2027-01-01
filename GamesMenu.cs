@@ -4,7 +4,7 @@ internal sealed partial class DesktopBar {
     GamesMenu? games;
     long closedGames;
     void DrawGamesButton(Graphics g,RectangleF box,Color ink){
-        var pale=ink.GetBrightness()<.4f?Color.FromArgb(27,67,100):DesktopBar.pale;
+        var pale=IsPulso("Jogos")?Pulso.Cyan:ink.GetBrightness()<.4f?Color.FromArgb(27,67,100):DesktopBar.pale;
         if(hovered=="Jogos"||games!=null)Fill(g,box,21,Color.FromArgb(35,pale));
         var state=g.Save();
         g.TranslateTransform(box.X,box.Y+(pressed=="Jogos"?1:0));
@@ -217,7 +217,7 @@ internal sealed partial class DesktopBar {
             Stroke(g,bounds,20,Color.FromArgb(cfg.VidroJogos switch{2=>166,1=>95,_=>45},Color.White));
             Color ink=Legible(SafeColor(cfg.Fundo,BackColor),SafeColor(cfg.Texto,Color.White));
             bool light=ink.GetBrightness()<.4f;
-            var pale=light?Color.FromArgb(27,67,100):DesktopBar.pale;
+            var pale=bar.IsPulso("Jogos")?Pulso.Cyan:light?Color.FromArgb(27,67,100):DesktopBar.pale;
             using var title=new Font("Segoe UI",23,FontStyle.Bold,GraphicsUnit.Pixel);
             DrawText(g,"Bora jogar?",title,ink,new(21,6,190,42));
             DrawText(g,search.TextLength>0?$"{count} resultado(s)":filter==0?$"{count} jogos  ·  Arraste para ordenar":filter==1?$"{count} favoritos":$"{count} recentes",bar.small,pale,new(23,42,174,24));

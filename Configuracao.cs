@@ -38,8 +38,8 @@ internal static class Program {
 
 internal sealed partial class SettingsForm : Form {
     internal Action ShowGames {get; private set;}=null!;
-    static readonly Color Paper=Color.FromArgb(234,238,245), Canvas=Color.FromArgb(12,21,34),
-        Surface=Color.FromArgb(18,31,48), Line=Color.FromArgb(28,45,65), Accent=Color.FromArgb(139,205,255);
+    static readonly Color Paper=Color.FromArgb(245,250,255), Canvas=Color.FromArgb(3,15,36),
+        Surface=Color.FromArgb(8,27,51), Line=Color.FromArgb(20,51,76), Accent=Pulso.Cyan;
     readonly Settings model;
     readonly Label summary=new(){Dock=DockStyle.Right,Width=390,TextAlign=ContentAlignment.MiddleRight,ForeColor=Color.FromArgb(164,205,225)};
     readonly List<Control> samples=[];
@@ -95,8 +95,9 @@ internal sealed partial class SettingsForm : Form {
         var header=new Panel{Dock=DockStyle.Fill,Margin=new Padding(2,0,12,10)};
         header.Controls.Add(new Label{Text="Viglipso",Font=new Font("Segoe UI Semibold",17F),
             Dock=DockStyle.Fill,TextAlign=ContentAlignment.MiddleLeft});
-        header.Controls.Add(new Label{Text="\uECA5",Font=new Font("Segoe Fluent Icons",17F),Width=48,
-            ForeColor=Accent,Dock=DockStyle.Left,TextAlign=ContentAlignment.MiddleLeft});
+        var mark=new Panel{Width=48,Dock=DockStyle.Left,AccessibleName="Pulso"};
+        mark.Paint+=(_,e)=>Pulso.Mark(e.Graphics,new(0,mark.Height/2f-mark.Width*.24f,mark.Width*.78f,mark.Width*.48f));
+        header.Controls.Add(mark);
         header.Controls.Add(summary);
         outer.Controls.Add(header,0,0);
         var layout=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=2,Margin=new Padding(0)};
@@ -138,7 +139,7 @@ internal sealed partial class SettingsForm : Form {
         searchBox.Click+=(_,_)=>search.Focus();
         string[] tags=["windows início inicialização gráficos histórico clima cidade tempo","spotify música som volume bateria cpu gpu disco rede memória codex",
             "vidro glass opacidade fonte altura largura","blur desfoque horizontal vertical","alinhamento margem deslocamento monitor tela",
-            "jogos som vidro glass transparência","paleta claro escuro branco","jogos adicionar remover ícones","ajuda erro suporte diagnóstico feedback sugestão github atualização"];
+            "jogos som vidro glass transparência","pulso paleta claro escuro branco","jogos adicionar remover ícones","ajuda erro suporte diagnóstico feedback sugestão github atualização"];
         var groups=new List<Label>();
         void SelectSection(int index){
             panelBody.SuspendLayout();
@@ -154,8 +155,8 @@ internal sealed partial class SettingsForm : Form {
             if(sections[index].Name=="Atalhos" && shortcuts.Items.Count==0)FillShortcuts();
             sectionTitle.Text=index==8?"Ajuda e suporte":sections[index].Name;description.Text=sections[index].Description;
             for(int i=0;i<navigation.Count;i++){
-                navigation[i].BackColor=i==index?Color.FromArgb(33,65,95):Surface;
-                navigation[i].ForeColor=i==index?Color.FromArgb(165,220,255):Paper;
+                navigation[i].BackColor=i==index?Color.FromArgb(8,62,77):Surface;
+                navigation[i].ForeColor=i==index?Pulso.Cyan:Paper;
             }
         }
         for(int i=0;i<sections.Length;i++){
@@ -268,14 +269,14 @@ internal sealed partial class SettingsForm : Form {
                 "Rede"=>("\uE839","Download e upload"),"Bateria"=>("\uE83F","Dispositivos sem fio"),
                 _=>("\uE767","Volume e saída de áudio")};
             var row=new TableLayoutPanel{ColumnCount=4,RowCount=1,Height=38,Margin=new Padding(0,0,0,3),
-                BackColor=id==selectedPanel?Color.FromArgb(33,65,95):Color.FromArgb(24,40,59)};
+                BackColor=id==selectedPanel?Color.FromArgb(8,62,77):Color.FromArgb(24,40,59)};
             row.ColumnStyles.Add(new(SizeType.Absolute,46));row.ColumnStyles.Add(new(SizeType.Absolute,156));
             row.ColumnStyles.Add(new(SizeType.Percent,100));row.ColumnStyles.Add(new(SizeType.Absolute,58));
             var symbol=new Label{Text=glyph,Dock=DockStyle.Fill,Font=new Font("Segoe Fluent Icons",11F),TextAlign=ContentAlignment.MiddleCenter,ForeColor=id=="Spotify"?Color.FromArgb(140,222,192):Accent};
             var detail=new Label{Text=details,Dock=DockStyle.Fill,AutoEllipsis=true,TextAlign=ContentAlignment.MiddleLeft,ForeColor=Color.FromArgb(169,191,213)};
             row.SizeChanged+=(_,_)=>Round(row);
             var label=new Label{Text=Settings.Label(id),Dock=DockStyle.Fill,TextAlign=ContentAlignment.MiddleLeft,
-                ForeColor=id==selectedPanel?Color.FromArgb(165,220,255):Paper,Padding=new Padding(0)};
+                ForeColor=id==selectedPanel?Pulso.Cyan:Paper,Padding=new Padding(0)};
             foreach(Control child in new Control[]{label,symbol,detail}){child.Cursor=Cursors.Hand;child.Click+=(_,_)=>{selectedPanel=id;FillPanels();};}
             row.Click+=(_,_)=>{selectedPanel=id;FillPanels();};
             var toggle=new MiniSwitch{Checked=model.Visiveis[id],AccessibleName="Mostrar "+Settings.Label(id),Dock=DockStyle.Fill,Margin=new Padding(4,8,9,8)};
@@ -447,12 +448,12 @@ internal sealed partial class SettingsForm : Form {
             update.Enabled=false;
             try{
                 using var client=new System.Net.Http.HttpClient{Timeout=TimeSpan.FromSeconds(8)};
-                client.DefaultRequestHeaders.UserAgent.ParseAdd("Viglipso/1.2");
+                client.DefaultRequestHeaders.UserAgent.ParseAdd("Viglipso/1.3");
                 using var release=JsonDocument.Parse(await client.GetStringAsync("https://api.github.com/repos/Dev-Kenji/Viglipso/releases/latest"));
                 var tag=release.RootElement.GetProperty("tag_name").GetString();
                 if(!Version.TryParse(tag?.TrimStart('v'),out var remote))throw new FormatException();
                 if(update.IsDisposed)return;
-                if(remote>new Version(1,2,2)){
+                if(remote>typeof(SettingsForm).Assembly.GetName().Version){
                     if(MessageBox.Show(this,$"Versão {tag} disponível. Abrir o GitHub?","Atualização",MessageBoxButtons.YesNo)==DialogResult.Yes)
                         Process.Start(new ProcessStartInfo("https://github.com/Dev-Kenji/Viglipso/releases/latest"){UseShellExecute=true})?.Dispose();
                 }else MessageBox.Show(this,$"Nenhuma versão mais recente. Última publicação no GitHub • {tag}","Viglipso");
@@ -529,7 +530,7 @@ internal sealed partial class SettingsForm : Form {
         LoadTowns(true);
         rows.Controls.Add(note);
         var update=UpdateButton();
-        rows.Controls.Add(SettingRow("Viglipso 1.2.3",update));
+        rows.Controls.Add(SettingRow("Viglipso 1.3.0",update));
         page.Controls.Add(rows);
         return page;
     }
@@ -650,7 +651,7 @@ internal class RoundedButton : Button {
         using var path=Rounded(rect,8);
         using var brush=new SolidBrush(hovering?ControlPaint.Light(BackColor,.06f):BackColor);
         e.Graphics.FillPath(brush,path);
-        if(Focused){using var pen=new Pen(Color.FromArgb(139,205,255));e.Graphics.DrawPath(pen,path);}
+        if(Focused){using var pen=new Pen(Pulso.Cyan);e.Graphics.DrawPath(pen,path);}
         rect.Inflate(-6,0);
         if(ShowColor){using var dot=new SolidBrush(ColorTranslator.FromHtml(Text)); e.Graphics.FillEllipse(dot,10,11,17,17);rect.X+=16;rect.Width-=16;}
         if(Glyph!=null){
@@ -693,7 +694,7 @@ internal sealed class MiniSwitch : CheckBox {
         e.Graphics.Clear(Parent?.BackColor??BackColor);e.Graphics.SmoothingMode=SmoothingMode.AntiAlias;
         var rect=new Rectangle((Width-33)/2,(Height-18)/2,33,18);
         using var path=RoundedButton.Rounded(rect,9);
-        using var track=new SolidBrush(Checked?Color.FromArgb(111,193,248):Color.FromArgb(75,97,120));
+        using var track=new SolidBrush(Checked?Pulso.Cyan:Color.FromArgb(75,97,120));
         e.Graphics.FillPath(track,path);
         using var knob=new SolidBrush(Checked?Color.FromArgb(14,37,58):Color.White);
         e.Graphics.FillEllipse(knob,rect.X+3+14*position,rect.Y+3,12,12);

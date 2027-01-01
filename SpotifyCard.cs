@@ -63,7 +63,7 @@ internal sealed partial class DesktopBar {
     }
     void DrawSpotify(Graphics g,RectangleF box,Color ink){
         bool light=ink.GetBrightness()<.4f;
-        var pale=light?Color.FromArgb(27,67,100):DesktopBar.pale;
+        var pale=IsPulso("Spotify")?Pulso.Cyan:light?Color.FromArgb(27,67,100):DesktopBar.pale;
         var green=waveInk=light?Color.FromArgb(9,89,61):DesktopBar.green;
         float reveal=1-MathF.Pow(1-MediaProgress(artStart),3);
         if(ExpandedPlayer&&spotify.Cover!=null){

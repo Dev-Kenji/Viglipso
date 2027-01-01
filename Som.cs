@@ -302,7 +302,7 @@ internal sealed class SoundPanel : Form {
             string device=split>0 && name.EndsWith(')')?name[(split+2)..^1]:name;
             string kind=device==name?"":name[..split];
             bool headset=SystemAudio.IsHeadset(name);
-            var accent=active?Color.FromArgb(131,237,209):Color.FromArgb(157,192,235);
+            var accent=active?Pulso.Mint:Color.FromArgb(157,192,235);
             using var glyph=new Font("Segoe MDL2 Assets",14);
             using var strong=new Font("Segoe UI",10,FontStyle.Bold);
             using var sub=new Font("Segoe UI",9);
@@ -444,7 +444,7 @@ internal sealed class VolumeSlider : Control {
         SetVolume(value+wheel.Consume(e.Delta));
         if(e is HandledMouseEventArgs handled)handled.Handled=true;
     }
-    internal Color RailColor=Color.FromArgb(54,75,99), AccentColor=Color.FromArgb(130,183,249);
+    internal Color RailColor=Color.FromArgb(54,75,99), AccentColor=Pulso.Cyan;
     [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
     internal int Value{
         get=>value;
@@ -468,7 +468,7 @@ internal sealed class VolumeSlider : Control {
         int end=track.Left+(int)Math.Round(track.Width*((Capture?value:shown??value)-Minimum)/Math.Max(1,Maximum-Minimum));
         var state=e.Graphics.Save();
         e.Graphics.SetClip(rail);
-        using var gradient=new System.Drawing.Drawing2D.LinearGradientBrush(track,Color.FromArgb(115,164,255),Color.FromArgb(113,237,211),0f);
+        using var gradient=new System.Drawing.Drawing2D.LinearGradientBrush(track,Pulso.Cyan,Pulso.Mint,0f);
         e.Graphics.FillRectangle(gradient,track.Left,track.Top,end-track.Left,track.Height);
         e.Graphics.Restore(state);
         e.Graphics.FillEllipse(Brushes.White,end-8,Height/2-8,16,16);

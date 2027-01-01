@@ -365,6 +365,7 @@ internal sealed partial class DesktopBar : Form {
         try{return ColorTranslator.FromHtml(hex);}catch(ArgumentException){return fallback;}
     }
     const float SpotifyArtworkGap=5;
+    bool IsPulso(string key)=>Pulso.Active(current,current.Overrides.GetValueOrDefault(key));
     List<Card> Cards(){
         var cards=new List<Card>();
         foreach(string id in current.Ordem){
@@ -450,6 +451,14 @@ internal sealed partial class DesktopBar : Form {
     internal static void DrawSurface(Graphics g,RectangleF box,Color fill,Settings current,ShadowCache shadows,Finish? look=null){
         shadows.Draw(g,box,current);
         var opacity=look?.Opacity??current.Opacidade;
+        if(Pulso.Active(current,look)){
+            int alpha=(int)(opacity*255);
+            using var shape=Rounded(box,box.Height/2);
+            using var gradient=new LinearGradientBrush(box,Color.FromArgb(alpha,11,33,62),Color.FromArgb(alpha,4,17,38),90f);
+            g.FillPath(gradient,shape);
+            Stroke(g,RectangleF.Inflate(box,-.5f,-.5f),box.Height/2,Color.FromArgb(40,80,107));
+            return;
+        }
         if(look==null?current.ModoVidro:look.Style!=0){
             DrawGlass(g,box,box.Height/2,fill,(float)opacity,0,look==null?current.Cristal:look.Style==2,current.Reflexo);
             return;
@@ -550,7 +559,8 @@ internal sealed partial class DesktopBar : Form {
         hits.Add(new(box,key,null,Sensor:key));
         int heat=HeatLevel(key,data?.Temperature,data?.Secondary);
         bool light=ink.GetBrightness()<.4f;
-        Color accent=heat switch{
+        bool pulse=IsPulso(key);
+        Color accent=pulse?heat switch{2=>Pulso.Critical,1=>Pulso.Warning,_=>Pulso.Cyan}:heat switch{
             2=>light?Color.DarkRed:Color.FromArgb(255,81,85),
             1=>light?Color.FromArgb(173,72,0):orange,
             _=>key switch{
@@ -560,9 +570,10 @@ internal sealed partial class DesktopBar : Form {
             }
         };
         var state=g.Save();
+        if(pulse)Stroke(g,RectangleF.Inflate(box,-.6f,-.6f),21,Alpha(accent,heat>0||box.Width>42?255:106));
         g.TranslateTransform(box.X+21,box.Y+21);
         using var p=new Pen(accent,1.65f){LineJoin=LineJoin.Round,StartCap=LineCap.Round,EndCap=LineCap.Round};
-        if(heat>0)g.DrawEllipse(p,-18,-18,36,36);
+        if(!pulse && heat>0)g.DrawEllipse(p,-18,-18,36,36);
         switch(key){
             case "CPU":
                 g.DrawRectangle(p,-7,-7,14,14);g.DrawRectangle(p,-3,-3,6,6);
@@ -589,16 +600,21 @@ internal sealed partial class DesktopBar : Form {
         state=g.Save();
         g.SetClip(new RectangleF(box.X+42,box.Y,box.Width-48,box.Height),CombineMode.Intersect);
         float detailWidth=SensorWidth(key)-34-(current.GraficosAoPassar && key is "CPU" or "GPU"?76:0);
-        DrawReading(g,new(box.X+34,box.Y,detailWidth,box.Height),key,data,ink);
+        DrawReading(g,new(box.X+34,box.Y,detailWidth,box.Height),key,data,ink,pulse?accent:null);
         g.Restore(state);
     }
-    void DrawReading(Graphics g,RectangleF box,string key,Reading? reading,Color ink){
+    void DrawReading(Graphics g,RectangleF box,string key,Reading? reading,Color ink,Color? sensorColor=null){
         bool light=ink.GetBrightness()<.4f;
         var blue=light?Color.FromArgb(15,76,151):DesktopBar.blue;
         var green=light?Color.FromArgb(9,89,61):DesktopBar.green;
         var pale=light?Color.FromArgb(27,67,100):DesktopBar.pale;
         var orange=light?Color.FromArgb(145,57,5):DesktopBar.orange;
         var violet=light?Color.FromArgb(87,55,166):DesktopBar.violet;
+        bool pulse=IsPulso(key);
+        if(pulse){
+            blue=green=pale=violet=sensorColor??Pulso.Cyan;
+            orange=Pulso.Mint;
+        }
         var text=reading?.Text??[];
         var area=RectangleF.Inflate(box,-13,-1);
         switch(key){
@@ -635,7 +651,7 @@ internal sealed partial class DesktopBar : Form {
                 }
                 return;
             case "Memoria":
-                Ring(g,new(area.X,area.Y+8,24,24),reading?.Ring,light?Color.DarkGoldenrod:Color.Yellow,null,ink);
+                Ring(g,new(area.X,area.Y+8,24,24),reading?.Ring,pulse?green:light?Color.DarkGoldenrod:Color.Yellow,null,ink);
                 Write(0,32,39,ink);Write(1,73,58,light?pale:Color.FromArgb(200,212,228),body);
                 return;
             case "Disco":
@@ -645,7 +661,8 @@ internal sealed partial class DesktopBar : Form {
             case "Rede":
                 Write(0,0,88,ink);Write(1,94,86,ink);return;
             case "Codex":
-                Ring(g,new(area.X,area.Y+7,26,26),reading?.Ring,violet,"C",ink);
+                if(pulse)Pulso.Mark(g,new(area.X,area.Y+12,26,16));
+                else Ring(g,new(area.X,area.Y+7,26,26),reading?.Ring,violet,"C",ink);
                 quotaAnchor=box;
                 Write(0,34,102,ink);
                 using(var pen=new Pen(ink,1.6f)){
@@ -769,7 +786,7 @@ internal sealed partial class DesktopBar : Form {
         }
     }
     void DrawSound(Graphics g,RectangleF box,Color ink){
-        var pale=ink.GetBrightness()<.4f?Color.FromArgb(27,67,100):DesktopBar.pale;
+        var pale=IsPulso("Som")?Pulso.Cyan:ink.GetBrightness()<.4f?Color.FromArgb(27,67,100):DesktopBar.pale;
         var icon=new RectangleF(box.X+12,box.Y+13,15,16);
         using var speaker=new Pen(pale,1.55f){LineJoin=LineJoin.Round};
         g.DrawPolygon(speaker,(PointF[])[new(icon.X,icon.Y+5),new(icon.X+4,icon.Y+5),new(icon.X+9,icon.Y+1),

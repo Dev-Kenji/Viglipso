@@ -101,7 +101,7 @@ internal sealed partial class DesktopBar {
         float left=box.Left+6;
         for(int i=0;i<devices.Length;i++){
             var d=devices[i];
-            Color accent=d.Accent(ink.GetBrightness()<.4f);
+            Color accent=IsPulso("Bateria")?Pulso.Cyan:d.Accent(ink.GetBrightness()<.4f);
             var state=g.Save();
             g.TranslateTransform(left,box.Top);
             g.SmoothingMode=SmoothingMode.AntiAlias;
