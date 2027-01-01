@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
 
 internal static class Startup {
-    static string ShortcutPath=>Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Startup),"Painéis da Área de Trabalho.lnk");
+    static string ShortcutPath=>Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Startup),"Viglipso.lnk");
 
     public static bool Enabled=>File.Exists(ShortcutPath);
 
@@ -20,7 +20,7 @@ internal static class Startup {
             link.TargetPath=executable;
             link.Arguments="";
             link.WorkingDirectory=AppContext.BaseDirectory;
-            link.Description="Abrir o Painel Desktop ao entrar no Windows";
+            link.Description="Abrir o Viglipso ao entrar no Windows";
             link.Save();
         }finally{
             if(link!=null)Marshal.ReleaseComObject(link);

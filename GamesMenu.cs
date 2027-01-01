@@ -29,6 +29,7 @@ internal sealed partial class DesktopBar {
         if(Environment.TickCount64-closedGames<180)return;
         var anchor=RectangleToScreen(Rectangle.Ceiling(new RectangleF(box.X*ratio,box.Y*ratio,box.Width*ratio,box.Height*ratio)));
         games=new GamesMenu(this,anchor);
+        ScanGames(true);
         games.FormClosed+=(_,_)=>{games=null;closedGames=Environment.TickCount64;if(!Disposing){Render();ReleaseFocus();}};
         MenuSpring.Play(games,anchor);games.Show();games.Activate();Render();
     }
@@ -37,7 +38,12 @@ internal sealed partial class DesktopBar {
         Shortcut[] items;
         int count;
         readonly int rows;
-        readonly Shortcut[] all;
+        Shortcut[] all;
+        public void RefreshLibrary(){
+            all=bar.current.Atalhos.ToArray();
+            down=-1;dragging=false;
+            Filter(filter);
+        }
         readonly GameHistory history=GameHistory.Load();
         readonly TextBox search=new(){PlaceholderText="Buscar jogo",AccessibleName="Buscar jogo",BorderStyle=BorderStyle.None};
         bool navigating;

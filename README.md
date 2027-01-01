@@ -1,78 +1,48 @@
-<p align="center"><img src="PainelDesktop.png" width="96" alt="Painel Desktop"></p>
+﻿![Viglipso — Seu sistema. Em tempo real.](Marca/GitHub/Viglipso-banner.png)
 
-# Painel Desktop
+# Viglipso
 
-[YouTube · @CandidoN7](https://www.youtube.com/@CandidoN7) · [X · @candido_n7](https://x.com/candido_n7)
+Painel para Windows 11 x64 com sensores compactos, alertas de temperatura, menu de jogos e integrações opcionais. Passe o mouse sobre CPU, GPU, RAM ou disco para abrir os dados. Afaste o cursor para recolher o bloco.
 
-Painéis personalizáveis para Windows 11. Acompanhe CPU, GPU, memória, disco e rede, controle a música e escolha a saída de som sem substituir a barra de tarefas.
+Fork independente de [PainelDesktop 1.2.3](https://github.com/Candidon7/PainelDesktop) de CandidoN7. Esta distribuição contém código-fonte. Use uma pasta separada da instalação original.
 
-**[Guia visual em PDF](docs/Guia-Painel-Desktop.pdf)** — Conheça os blocos, os controles e as unidades de medida. Inclui o Clima (opcional e desligado por padrão).
+[Manual](MANUAL.md) · [Guia da marca](Marca/Guia.md) · [Estudo visual do painel](Marca/Normal.png)
 
-**[Baixar para Windows x64](https://github.com/Candidon7/PainelDesktop/releases/latest/download/PainelDesktop-Windows-x64.zip)** · [Manual](MANUAL.md) · [Versões](https://github.com/Candidon7/PainelDesktop/releases)
+A prévia Pulso é um protótipo com dados simulados. O aplicativo mantém os temas do projeto original.
 
-![Barra de jogos, CPU, GPU, RAM e rede com dados de exemplo](imagens/barra.png)
+## Compilar e executar
 
-## Requisitos
+Instale o [SDK .NET 10 x64](https://dotnet.microsoft.com/pt-br/download/dotnet/10.0). Abra o PowerShell na pasta do projeto.
 
-| Para usar | O que instalar ou configurar |
+```powershell
+dotnet publish .\Viglipso.csproj -c Release -r win-x64 --self-contained false -o .\bin\Viglipso
+.\bin\Viglipso\Viglipso.exe
+```
+
+Para executar em outro computador, copie a pasta publicada inteira para um local com permissão de escrita e instale o [.NET Desktop Runtime 10 x64](https://dotnet.microsoft.com/pt-br/download/dotnet/10.0). Clique duas vezes no ícone da bandeja para personalizar os blocos.
+
+## O que instalar para cada métrica
+
+| Dado | Fonte e configuração |
 | --- | --- |
-| Painel básico | Windows 11 x64 e [.NET Desktop Runtime 10 x64](https://dotnet.microsoft.com/pt-br/download/dotnet/10.0). Escolha **Desktop Runtime**. |
-| Temperaturas | [HWiNFO64](https://www.hwinfo.com/download/) com sensores ativos e **Shared Memory Support** habilitado. A disponibilidade varia conforme o hardware. |
-| Baterias de mouse, headset e controles | **[BatteryHub](https://github.com/krisgfx9/Wireless-Device-Battery-Monitor)** em execução, em versão compatível que atualize o arquivo WirelessBattery descrito no [manual](MANUAL.md). |
-| Música | Spotify para Windows com sessão de mídia ativa. Comandos alternativos dependem de spotify_cli.exe. |
-| Limite do Codex | Sessões locais compatíveis. Esse indicador começa desligado. |
+| Uso de CPU e RAM, rede, espaço e atividade do disco, volume | Recursos do Windows. Não exigem monitor externo. |
+| Uso da GPU | HWiNFO ou contadores do Windows quando disponíveis. |
+| Temperaturas de CPU, GPU, hotspot, chipset e disco | Recomendamos [HWiNFO64](https://www.hwinfo.com/download/) em modo de sensores. Use memória compartilhada ou relatórios do Gadget conforme o [manual](MANUAL.md#hwinfo64-e-batteryhub). Alguns sensores dependem do hardware e do modo de leitura. |
+| Mouse Logitech G502 X PLUS | [Logitech G HUB](https://www.logitechg.com/pt-br/software/ghub) em execução. O painel tenta a interface local e, como alternativa, o último valor salvo. |
+| AirPods Pro compatíveis | Bluetooth do Windows. Para ativar, configure localmente a variável de usuário VIGLIPSO_AIRPODS_ADDRESS com os 12 dígitos hexadecimais do endereço Bluetooth e reinicie o painel. A verificação de conexão usa esse endereço. Anúncios BLE de aparelhos próximos podem interferir. Não publique o endereço. |
+| Outros periféricos | [BatteryHub](https://github.com/krisgfx9/Wireless-Device-Battery-Monitor) com integração que atualize %LOCALAPPDATA%\WirelessBattery\status.json. A instalação padrão pode não gerar esse arquivo. |
+| Cotas | [Codex CLI](https://developers.openai.com/codex/cli/) ou sessões locais compatíveis. O detalhamento adicional usa o CLI do [T3 Code](https://github.com/pingdotgg/t3code) configurado. |
+| Música | [Spotify para Windows](https://www.spotify.com/download/windows/) e sessão de mídia ativa. Alguns comandos dependem de spotify_cli.exe. |
+| Clima | Open-Meteo, sem aplicativo adicional. Ative o bloco e escolha uma cidade. |
 
-Quando o HWiNFO não fornece dados da GPU, o painel pode mostrar a atividade pelo contador do Windows. HWiNFO e BatteryHub são opcionais e instalados separadamente. Oculte os blocos que não usa em **Personalizar painéis → Painéis**.
+### Biblioteca de jogos
 
-## Primeiros passos
+Atalhos manuais funcionam sem Node.js. Para procurar instalações da Steam e Epic, instale [Node.js](https://nodejs.org/) no caminho padrão e defina a variável de usuário VIGLIPSO_GAME_SCAN como 1. Reinicie o painel e habilite Jogos. Para Hydra, instale também classic-level na pasta GameScan ao lado do executável com `npm install classic-level@3`. O leitor cria uma cópia temporária da base local e um cache de jogos. Revise os atalhos encontrados.
 
-1. Baixe o ZIP para Windows e extraia **todos** os arquivos em uma pasta com permissão de escrita.
-2. Execute **PainelDesktop.exe**. Dê dois cliques no ícone da bandeja para personalizar.
-3. Escolha um tema, ajuste sombra e transparência e organize os blocos. Use **Salvar e fechar**.
+### Privacidade
 
-## Biblioteca de jogos vazia por padrão
+O painel grava preferências e caminhos ao lado do executável. Não envie a pasta de execução, sessões, diagnósticos sem revisão, arquivos de bateria ou capturas com dados pessoais. Codex e clima começam desativados. O bloco Codex pode consultar limites da conta pelo CLI e ler arquivos locais de sessões. A busca de cidades envia o texto digitado ao Open-Meteo e a previsão usa as coordenadas da cidade. A verificação de versões consulta o GitHub.
 
-A versão pública não inclui jogos, ROMs, emuladores, atalhos pessoais. Abra **Personalizar painéis → Atalhos → Adicionar…**, selecione seus próprios atalhos e salve. No menu Jogos, digite para buscar e use o botão direito para favoritar.
+### Créditos
 
-## Novidades da 1.2
-
-- **Clima** da sua cidade, opcional: escolha em **Geral** e ligue em **Painéis**.
-- **Escolha do monitor** em que a barra aparece, em **Posição**.
-- **Alt+B** traz a barra para a frente por alguns segundos.
-- **Visível no Win+D**, opcional, em **Geral**.
-- **Spotify:** a roda do mouse no card muda só o volume do Spotify; sobre a capa ou a barra de tempo, avança e volta a música.
-- **Luz na cor da capa**, letreiro para nomes grandes e menus com animação de mola.
-- O botão de coração, de Músicas curtidas, saiu nesta versão.
-
-## Dicas
-
-- Passe o mouse sobre CPU ou GPU para consultar até 40 leituras recentes.
-- Use Ctrl+K para localizar uma configuração e Ctrl+F para buscar jogos.
-- Passe o mouse sobre o card **Som** e gire a roda, sem clicar. Cada passo aumenta ou diminui o volume em dois pontos percentuais.
-
-## Personalização
-
-![Seleção de temas e transparência em uma instalação com zero atalhos](imagens/temas.png)
-
-## Compilar
-
-Com o SDK .NET 10 instalado no Windows, execute na raiz do projeto:
-
-    dotnet build PainelDesktop.csproj -c Release
-
-O aplicativo usa C# e Windows Forms. Os arquivos compilados ficam em bin/Release. Preserve a privacidade dos seus dados evitando compartilhar preferências, diagnósticos e histórico local.
-
-## Ajuda e feedback
-
-No aplicativo, abra **Personalizar painéis → Suporte** para consultar atualizações e copiar um diagnóstico técnico que você pode revisar antes de compartilhar.
-
-- [Relatar um erro](https://github.com/Candidon7/PainelDesktop/issues/new?template=erro.yml)
-- [Sugerir uma funcionalidade](https://github.com/Candidon7/PainelDesktop/issues/new?template=recurso.yml)
-- [Sugerir uma melhoria visual](https://github.com/Candidon7/PainelDesktop/issues/new?template=visual.yml)
-- [Pedir ajuda](https://github.com/Candidon7/PainelDesktop/issues/new?template=ajuda.yml)
-
-Consulte os [relatos existentes](https://github.com/Candidon7/PainelDesktop/issues) antes de abrir um novo. As conversas são públicas. Revise capturas de tela e remova dados pessoais.
-
-## Licença
-
-Código sob a [licença MIT](LICENSE). A lista de municípios tem [licença própria](Municipios-LICENSE.txt). Dados de clima de [Open-Meteo](https://open-meteo.com/).
+Código original sob [licença MIT](LICENSE), copyright 2026 CandidoN7. [Municípios brasileiros](https://github.com/kelvins/municipios-brasileiros) sob [licença MIT própria](Municipios-LICENSE.txt), copyright 2016 Kelvin S. do Prado. Dados de [Open-Meteo](https://open-meteo.com/) e [GeoNames](https://www.geonames.org/). Fonte Manrope sob [SIL OFL](Marca/Fonte/OFL.txt).

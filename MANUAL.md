@@ -1,6 +1,6 @@
-# Painel Desktop para Windows
+# Viglipso para Windows
 
-Extraia o ZIP inteiro em uma pasta com permissão de escrita. Use Windows 11 x64 com .NET Desktop Runtime 10 x64. Execute PainelDesktop.exe. Se já houver uma instância aberta, use o ícone na bandeja do Windows. Para sair, clique com o botão direito e escolha Fechar painel.
+Compile conforme o [README](README.md) e use uma pasta com permissão de escrita. Use Windows 11 x64 com .NET Desktop Runtime 10 x64. Execute Viglipso.exe. Se já houver uma instância aberta, use o ícone na bandeja do Windows. Para sair, clique com o botão direito e escolha Fechar painel.
 
 ## Personalizar
 Dê dois cliques no ícone da bandeja. Ctrl+K pesquisa as seções, inclusive sem acentos. Enter abre o primeiro resultado e Esc limpa a busca. Em Geral, configure a inicialização com o Windows e os gráficos de CPU e GPU. Em Painéis, selecione uma linha para mudar sua ordem ou use o interruptor para ocultá-la.
@@ -8,10 +8,10 @@ Dê dois cliques no ícone da bandeja. Ctrl+K pesquisa as seções, inclusive se
 Em Temas, escolha o destino e passe o mouse sobre as cores para experimentar na amostra. Clique para escolher. Em Aparência, Sombra e Posição, use o controle ou digite valores com vírgula ou ponto. As setas ajustam um passo. Valores inválidos ficam em vermelho e voltam ao último valor aceito quando o campo perde o foco. Aplicar exibe a prévia. Salvar e fechar grava os ajustes. Cancelar descarta a prévia.
 
 ## Barra
-- CPU e GPU mostram o histórico de até 40 leituras de uso enquanto o ponteiro está sobre o painel. Afaste o mouse para rever as temperaturas. Sensores dependem da configuração local do HWiNFO.
+- Passe o mouse sobre CPU, GPU, memória ou disco para abrir as leituras. CPU e GPU também mostram até 40 amostras quando os gráficos estão ativos. O ícone e o contorno ficam laranja/vermelho a partir de 80/90 °C na CPU ou PCH, 75/85 °C na GPU, 90/100 °C no hotspot e 60/70 °C no disco. São referências visuais. A memória não tem leitura térmica. Sensores dependem da configuração local do HWiNFO.
 - Jogos abre a biblioteca. Digite para filtrar ou use Ctrl+F. Esc limpa e depois fecha. Use as setas e Enter. Clique com o botão direito para favoritar. Para ordenar, limpe a busca e arraste em Todos. Gerencie os caminhos em Atalhos. Os jogos, scripts e ícones pessoais não acompanham a distribuição.
 - Em Som, clique na saída desejada. A troca também afeta comunicações do Windows. Gire a roda sobre qualquer parte do card Som, sem clicar, ou sobre o controle de volume. Cada passo para cima aumenta o volume em dois pontos percentuais e cada passo para baixo diminui em dois. As setas alteram um ponto. Esc fecha.
-- Spotify depende do aplicativo e da sessão de mídia do Windows. Alguns comandos dependem de spotify_cli.exe. O painel de baterias usa dados locais do WirelessBattery. O indicador Codex depende de sessões locais. Oculte integrações que você não usa.
+- Spotify depende do aplicativo e da sessão de mídia do Windows. Alguns comandos dependem de spotify_cli.exe. O painel de baterias aceita G HUB, AirPods Pro e WirelessBattery. Confira os requisitos no [README](README.md). O indicador Codex depende de sessões locais. Oculte integrações que você não usa.
 
 Em Posição, escolha em qual monitor a barra aparece. Se ele for desconectado, a barra volta ao principal.
 
@@ -25,9 +25,19 @@ Role a roda do mouse sobre a capa ou a barra de tempo para avançar ou voltar 5 
 
 ## HWiNFO64 e BatteryHub
 
-Para temperaturas e leituras da GPU fornecidas pelo HWiNFO, abra os sensores do HWiNFO64 e ative Shared Memory Support (suporte à memória compartilhada). Deixe os sensores em execução. Se as leituras sumirem, confira se o compartilhamento continua ativo. O painel ignora dados com mais de 30 segundos. Em alguns notebooks o HWiNFO deixa as leituras da GPU em branco por instantes; nesse caso o bloco GPU mantém os últimos valores por até 5 minutos. CPU, RAM, rede e espaço ocupado no disco usam dados do Windows. Quando não há nenhuma leitura da GPU pelo HWiNFO, o painel tenta mostrar a utilização do motor gráfico mais ocupado, de acordo com os contadores do Windows. As temperaturas continuam dependentes dos sensores disponíveis.
+### Adaptação local da versão 1.2.3
 
-Para as baterias, mantenha o [BatteryHub](https://github.com/krisgfx9/Wireless-Device-Battery-Monitor) em execução. Antes de usar o painel, confira se o arquivo abaixo existe e é atualizado. A instalação padrão pode precisar de uma integração adicional. É necessária uma versão ou integração que atualize %LOCALAPPDATA%\WirelessBattery\status.json. O painel usa os campos updated e devices. Só aparecem dispositivos conectados com live ativo e porcentagem válida. O bloco fica oculto se os dados estiverem ausentes ou tiverem três minutos ou mais. A compatibilidade varia por dispositivo. Não é necessário mostrar os ícones do BatteryHub na barra do Windows.
+Mantenha os sensores do HWiNFO64 em execução, mesmo que minimizados. Quando a memória compartilhada está desligada ou sem dados válidos, esta versão lê o HWiNFO Gadget no Registro do usuário. O painel ignora dados sem atualização há mais de 30 segundos. O Gadget funciona com Shared Memory Support desativado.
+
+Para configurar novamente, abra as configurações dos sensores, entre em HWiNFO Gadget e marque Habilitar relatórios para o Gadget. Selecione cada item abaixo e marque Valor do relatório no gadget. Clique em OK para gravar.
+
+- No grupo de sensores da CPU, escolha CPU (Tctl/Tdie).
+- Na GPU dedicada, escolha Temperatura GPU, Temperatura de ponto quente da GPU e Carga do núcleo da GPU.
+- No grupo S.M.A.R.T. da unidade C, escolha Temperatura do disco.
+
+Os índices podem mudar. A leitura usa o grupo e o nome do sensor em português ou inglês. Mantenha a unidade em Celsius.
+
+Para as baterias, mantenha o [BatteryHub](https://github.com/krisgfx9/Wireless-Device-Battery-Monitor) em execução. Antes de usar o painel, confira se o arquivo abaixo existe e é atualizado. A instalação padrão pode precisar de uma integração adicional. É necessária uma versão ou integração que atualize %LOCALAPPDATA%\WirelessBattery\status.json. O painel usa os campos updated e devices. Pelo BatteryHub, só aparecem dispositivos conectados com live ativo e porcentagem válida. Dados do BatteryHub com três minutos ou mais são descartados. A compatibilidade varia por dispositivo. Não é necessário mostrar os ícones do BatteryHub na barra do Windows.
 
 ## Clima (opcional)
 

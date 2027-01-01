@@ -14,7 +14,7 @@ internal sealed partial class DesktopBar {
         base.OnHandleCreated(e);
         // 0x4000 não repete segurando, 0x1 Alt.
         if(!RegisterHotKey(Handle,PeekId,0x4001,(uint)Keys.B))
-            tray.ShowBalloonTip(5000,"Painel Desktop","O atalho Alt+B já está em uso por outro programa.",ToolTipIcon.Info);
+            tray.ShowBalloonTip(5000,"Viglipso","O atalho Alt+B já está em uso por outro programa.",ToolTipIcon.Info);
     }
     protected override void OnHandleDestroyed(EventArgs e){
         UnregisterHotKey(Handle,PeekId);

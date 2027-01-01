@@ -11,7 +11,7 @@ internal static class Climate {
     public static Place[] Towns(int index,out int capital){
         int[] codes=[0,12,27,16,13,29,23,53,32,52,21,51,50,31,15,25,41,26,22,33,24,43,11,14,42,35,28,17];
         string prefix=codes[index]+"|";
-        using var reader=new StreamReader(typeof(Climate).Assembly.GetManifestResourceStream("PainelDesktop.Municipios.txt")!);
+        using var reader=new StreamReader(typeof(Climate).Assembly.GetManifestResourceStream("Viglipso.Municipios.txt")!);
         var towns=new List<Place>();
         capital=0;
         while(reader.ReadLine() is string line){

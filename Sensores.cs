@@ -1,4 +1,6 @@
+using System.Globalization;
 using System.Runtime.InteropServices;
+using Microsoft.Win32;
 public class DesktopMetrics {
  [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h,IntPtr z,int x,int y,int w,int l,uint flags);
  [DllImport("user32.dll")] public static extern int GetWindowLong(IntPtr h,int i);
@@ -29,6 +31,15 @@ public class DesktopMetrics {
  // o: 0 CPU, 1 uso GPU, 2 temp GPU, 3 hot spot, 4 disco, 5 PCH, 6 GPU em branco no HWiNFO
  static readonly GpuMemory gpuMemory=new();
  public static double?[] Sensors(){
+ var readings=SharedSensors();
+ if(readings.Take(6).Any(v=>v==null)){
+     var gadget=new double?[7];
+     GadgetSensors.Fill(gadget);
+     for(int i=0;i<6;i++)readings[i]??=gadget[i];
+ }
+ return readings;
+ }
+ static double?[] SharedSensors(){
  var o=new double?[7];var h=OpenFileMapping(4,false,@"Global\HWiNFO_SENS_SM2");if(h==IntPtr.Zero)return o;
  try{
  var a=Bytes(h,44);if(a==null||System.Text.Encoding.ASCII.GetString(a,0,4)!="HWiS"||Math.Abs((DateTime.UtcNow-new DateTime(1970,1,1)).TotalSeconds-BitConverter.ToInt64(a,12))>30)return o;
@@ -78,6 +89,55 @@ public class DesktopMetrics {
  if(end<0||!int.TryParse(group.AsSpan(start,end-start),out int index))return false;
  key=(rank,index);return true;
  }
+}
+
+// O HWiNFO Gadget publica valores por usuário, sem depender da memória compartilhada.
+internal static class GadgetSensors {
+    [DllImport("advapi32.dll",EntryPoint="RegQueryInfoKeyW")]
+    static extern int QueryInfo(Microsoft.Win32.SafeHandles.SafeRegistryHandle key,
+        nint cls,nint clsLen,nint reserved,nint subkeys,nint maxSubkey,nint maxClass,
+        nint values,nint maxValueName,nint maxValueData,nint security,out long lastWrite);
+
+    internal static void Fill(double?[] output){
+        try {
+            using var key=Registry.CurrentUser.OpenSubKey(@"Software\HWiNFO64\VSB");
+            if(key==null || QueryInfo(key.Handle,0,0,0,0,0,0,0,0,0,0,out long stamp)!=0 ||
+               Math.Abs((DateTime.UtcNow.ToFileTimeUtc()-stamp)/(double)TimeSpan.TicksPerSecond)>30) return;
+            Read(key,output);
+        } catch(Exception ex) when(ex is IOException or UnauthorizedAccessException or System.Security.SecurityException) {
+            // O HWiNFO pode remover a chave ao fechar os sensores.
+        }
+    }
+
+    internal static void Read(RegistryKey key,double?[] output){
+        var gpus=new Dictionary<(int Rank,int Index),double?[]>();
+        string drive="["+Environment.GetEnvironmentVariable("SystemDrive")+"]";
+        foreach(string field in key.GetValueNames()){
+            if(!field.StartsWith("Sensor",StringComparison.OrdinalIgnoreCase) ||
+               !int.TryParse(field.AsSpan(6),out int index))continue;
+            if(key.GetValue(field) is not string group || key.GetValue("Label"+index) is not string label ||
+               key.GetValue("ValueRaw"+index) is not string raw ||
+               !double.TryParse(raw.Replace(',','.'),NumberStyles.Float,CultureInfo.InvariantCulture,out double v) ||
+               !(v>=0 && v<=150))continue;
+            if(label is "Chipset" or "Chipset Temperature" or "Temperatura do chipset" or "PCH Temperature" or "Temperatura do PCH")output[5]??=v;
+            if(group.StartsWith("CPU [#0]") && label is "CPU (Tctl/Tdie)" or "CPU Package")output[0]??=v;
+            if(group.StartsWith("S.M.A.R.T.") && group.Contains(drive,StringComparison.OrdinalIgnoreCase) &&
+               label is "Temperatura do disco" or "Drive Temperature")output[4]=v;
+            if(!DesktopMetrics.TryGpuGroup(group,out var gpu))continue;
+            int metric=label switch {
+                "Carga do núcleo da GPU" or "GPU Core Load" when v<=100=>0,
+                "Temperatura GPU" or "GPU Temperature"=>1,
+                "Temperatura de ponto quente da GPU" or "GPU Hot Spot Temperature" or "GPU Hotspot Temperature"=>2,
+                _=>-1
+            };
+            if(metric<0)continue;
+            if(!gpus.TryGetValue(gpu,out var values))gpus.Add(gpu,values=new double?[3]);
+            values[metric]??=v;
+        }
+        var selected=gpus.OrderBy(p=>p.Key.Rank).ThenByDescending(p=>p.Value.Count(v=>v.HasValue))
+            .ThenBy(p=>p.Key.Index).FirstOrDefault().Value;
+        if(selected!=null)Array.Copy(selected,0,output,1,3);
+    }
 }
 
 // Segura a última leitura de uma GPU enquanto o HWiNFO a mostra em branco, para o bloco não piscar.

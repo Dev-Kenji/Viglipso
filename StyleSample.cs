@@ -35,6 +35,6 @@ internal sealed class StyleSample : Control {
             DesktopBar.DrawSurface(g,rect,background,model,shadows);
             rect.Offset(0,-1);g.DrawString(title,font,ink,rect,format);
         }
-        Draw(0,146,"Painel Desktop");Draw(146+gap,116,model.Cristal?"Vidro cristal":model.ModoVidro?"Vidro":"Clássico");
+        Draw(0,146,"Viglipso");Draw(146+gap,116,model.Cristal?"Vidro cristal":model.ModoVidro?"Vidro":"Clássico");
     }
 }

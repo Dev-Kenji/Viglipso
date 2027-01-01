@@ -4,7 +4,12 @@ using System.Text.Json;
 
 internal sealed record Shortcut(string Name,string File,string? Group=null);
 
+internal sealed record GameInstall(string Link,string Marker,long MissingSince=0);
 internal sealed class Settings {
+    public bool LegacyImport {get;set;}=true;
+    public Dictionary<string,GameInstall> GameInstalls {get;set;}=[];
+    public List<Shortcut> UninstalledGames {get;set;}=[];
+    public HashSet<string> ImportedGames {get;set;}=[];
     public Place? Cidade {get;set;}
     public double Reflexo {get;set;}=100;
     public int VidroJogos {get;set;}=-1;
@@ -41,7 +46,7 @@ internal sealed class Settings {
     };
     public Settings Clone()=>JsonSerializer.Deserialize<Settings>(JsonSerializer.Serialize(this))!;
     public void Normalize(){
-        Ordem??=[];Visiveis??=[];Atalhos??=[];Monitor??="";if(string.IsNullOrWhiteSpace(Cidade?.Name))Cidade=null;
+        GameInstalls??=[];UninstalledGames??=[];ImportedGames??=[];Ordem??=[];Visiveis??=[];Atalhos??=[];Monitor??="";if(string.IsNullOrWhiteSpace(Cidade?.Name))Cidade=null;
         var order=Ordem.Where(Defaults.Contains).Distinct().ToList();
         if(!order.Contains("Jogos"))order.Insert(0,"Jogos");
         Ordem=order.Union(Defaults).ToList();
@@ -92,7 +97,7 @@ internal static class Store {
         string note="Uma cópia do arquivo foi guardada em "+copy;
         try{File.Copy(Config,copy,true);}
         catch(Exception e) when(e is IOException or UnauthorizedAccessException){note="Não foi possível guardar uma cópia do arquivo.";}
-        MessageBox.Show("Não foi possível ler as preferências. O painel vai abrir com o padrão."+Environment.NewLine+note,"Painel Desktop");
+        MessageBox.Show("Não foi possível ler as preferências. O painel vai abrir com o padrão."+Environment.NewLine+note,"Viglipso");
     }
     public static void Save(Settings settings){
         var temp=Config+".tmp";

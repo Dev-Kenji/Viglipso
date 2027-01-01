@@ -105,7 +105,22 @@ internal sealed partial class DesktopBar {
             var state=g.Save();
             g.TranslateTransform(left,box.Top);
             g.SmoothingMode=SmoothingMode.AntiAlias;
-            if(font!=null){
+            if(d.Kind=="pod-case"){
+                using var pen=new Pen(accent,1.6f);
+                using var shell=Rounded(new(3,13,21,16),5);
+                g.DrawPath(pen,shell);
+                g.DrawLine(pen,4,19,23,19);
+                using var led=new SolidBrush(accent);
+                g.FillEllipse(led,12,22,3,3);
+            }else if(d.Kind is "pod-left" or "pod-right"){
+                bool right=d.Kind=="pod-right";
+                using var brush=new SolidBrush(accent);
+                using var stem=Rounded(new(right?8:14,12,5,12),2);
+                g.FillPath(brush,stem);
+                g.FillEllipse(brush,right?8:6,7,13,10);
+                using var caption=new Font("Segoe UI",11,FontStyle.Bold,GraphicsUnit.Pixel);
+                g.DrawString(right?"D":"E",caption,brush,new RectangleF(0,22,27,15),center);
+            }else if(font!=null){
                 // Battery Hub v1.1.4, src/widget.cpp: Glyph and MakeFont
                 string symbol=d.Kind switch{
                     "mouse"=>"\uE962","headset"=>"\uE7F6","keyboard"=>"\uE765","pad"=>"\uE7FC",
@@ -125,15 +140,16 @@ internal sealed partial class DesktopBar {
                     g.DrawString(label,caption,text,bounds,center);
                 }
             }else DrawCustomDevice(g,accent);
-            DrawText(g,d.Percent+"%",body,ink,new(28,8,40,21),true);
+            var value=d.Percent<0?"—":d.Percent+"%";
+            DrawText(g,value,body,ink,new(28,8,40,21),true);
             Fill(g,new(32,28,32,2),1,Alpha(ink,50));
             if(d.Percent>0)Fill(g,new(32,28,Math.Max(2,32*d.Percent/100f),2),1,accent);
             if(d.Charging){
-                using var brush=new SolidBrush(accent);
-                g.FillPolygon(brush,new PointF[]{new(72,13),new(66,21),new(69,21),new(67,27),new(74,18),new(71,18)});
+                using var bolt=new SolidBrush(ink.GetBrightness()<.4f?Color.FromArgb(0,118,68):Color.FromArgb(95,245,150));
+                g.FillPolygon(bolt,new PointF[]{new(73,12),new(67,21),new(70,21),new(68,28),new(75,18),new(72,18)});
             }
             g.Restore(state);
-            hits.Add(new(new(left,box.Y,76,box.Height),d.Name+" · "+d.Percent+"%"+(d.Charging?" · Carregando":""),null));
+            hits.Add(new(new(left,box.Y,76,box.Height),d.Name+" · "+value+(d.Charging?" · Carregando":""),null));
             left+=76;
             void DrawCustomDevice(Graphics g,Color accent){
             using var path=new GraphicsPath();

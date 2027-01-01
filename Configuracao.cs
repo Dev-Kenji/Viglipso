@@ -8,8 +8,8 @@ internal static class Program {
         Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
-        using var instance=new Mutex(true,@"Local\PainelDesktopCompilado",out bool first);
-        using var configureEvent=new EventWaitHandle(false,EventResetMode.AutoReset,@"Local\PainelDesktopConfigurar");
+        using var instance=new Mutex(true,@"Local\ViglipsoCompilado",out bool first);
+        using var configureEvent=new EventWaitHandle(false,EventResetMode.AutoReset,@"Local\ViglipsoConfigurar");
         if(!first){
             if(args.Contains("--configurar"))configureEvent.Set();
             return;
@@ -31,7 +31,7 @@ internal static class Program {
             if(panel.LostDesktop){instance.Dispose();DesktopBar.Reopen();}
         }catch(Exception error){
             File.WriteAllText(Path.Combine(Store.DirectoryPath,"erro.log"),error.ToString());
-            MessageBox.Show(error.Message,"Painel Desktop",MessageBoxButtons.OK,MessageBoxIcon.Error);
+            MessageBox.Show(error.Message,"Viglipso",MessageBoxButtons.OK,MessageBoxIcon.Error);
         }
     }
 }
@@ -93,7 +93,7 @@ internal sealed partial class SettingsForm : Form {
         outer.RowStyles.Add(new(SizeType.Percent,100));
         outer.RowStyles.Add(new(SizeType.Absolute,66));
         var header=new Panel{Dock=DockStyle.Fill,Margin=new Padding(2,0,12,10)};
-        header.Controls.Add(new Label{Text="Painel Desktop",Font=new Font("Segoe UI Semibold",17F),
+        header.Controls.Add(new Label{Text="Viglipso",Font=new Font("Segoe UI Semibold",17F),
             Dock=DockStyle.Fill,TextAlign=ContentAlignment.MiddleLeft});
         header.Controls.Add(new Label{Text="\uECA5",Font=new Font("Segoe Fluent Icons",17F),Width=48,
             ForeColor=Accent,Dock=DockStyle.Left,TextAlign=ContentAlignment.MiddleLeft});
@@ -447,15 +447,15 @@ internal sealed partial class SettingsForm : Form {
             update.Enabled=false;
             try{
                 using var client=new System.Net.Http.HttpClient{Timeout=TimeSpan.FromSeconds(8)};
-                client.DefaultRequestHeaders.UserAgent.ParseAdd("PainelDesktop/1.2");
-                using var release=JsonDocument.Parse(await client.GetStringAsync("https://api.github.com/repos/Candidon7/PainelDesktop/releases/latest"));
+                client.DefaultRequestHeaders.UserAgent.ParseAdd("Viglipso/1.2");
+                using var release=JsonDocument.Parse(await client.GetStringAsync("https://api.github.com/repos/Dev-Kenji/Viglipso/releases/latest"));
                 var tag=release.RootElement.GetProperty("tag_name").GetString();
                 if(!Version.TryParse(tag?.TrimStart('v'),out var remote))throw new FormatException();
                 if(update.IsDisposed)return;
                 if(remote>new Version(1,2,2)){
                     if(MessageBox.Show(this,$"Versão {tag} disponível. Abrir o GitHub?","Atualização",MessageBoxButtons.YesNo)==DialogResult.Yes)
-                        Process.Start(new ProcessStartInfo("https://github.com/Candidon7/PainelDesktop/releases/latest"){UseShellExecute=true})?.Dispose();
-                }else MessageBox.Show(this,$"Nenhuma versão mais recente. Última publicação no GitHub • {tag}","Painel Desktop");
+                        Process.Start(new ProcessStartInfo("https://github.com/Dev-Kenji/Viglipso/releases/latest"){UseShellExecute=true})?.Dispose();
+                }else MessageBox.Show(this,$"Nenhuma versão mais recente. Última publicação no GitHub • {tag}","Viglipso");
             }catch(Exception){if(!update.IsDisposed)MessageBox.Show(this,"Não foi possível consultar o GitHub.");}
             finally{if(!update.IsDisposed)update.Enabled=true;}
         };
@@ -529,7 +529,7 @@ internal sealed partial class SettingsForm : Form {
         LoadTowns(true);
         rows.Controls.Add(note);
         var update=UpdateButton();
-        rows.Controls.Add(SettingRow("Painel Desktop 1.2.3",update));
+        rows.Controls.Add(SettingRow("Viglipso 1.2.3",update));
         page.Controls.Add(rows);
         return page;
     }

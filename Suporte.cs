@@ -1,7 +1,7 @@
 using System.Diagnostics;
 
 internal static class Support {
-    internal const string Repo="https://github.com/Candidon7/PainelDesktop";
+    internal const string Repo="https://github.com/Dev-Kenji/Viglipso";
     internal enum Area { Spotify, Clima, Preferencias }
     static readonly Queue<string> errors=new();
     internal static void Record(Area area,Exception error){
@@ -22,7 +22,7 @@ internal static class Support {
         var screen=Screen.FromControl(owner).Bounds;
         string recent;
         lock(errors)recent=errors.Count==0?"Nenhuma falha registrada nesta sessão.":string.Join(Environment.NewLine,errors);
-        return $"Painel Desktop {typeof(Support).Assembly.GetName().Version?.ToString(3)} • Windows {Environment.OSVersion.Version}"+Environment.NewLine+
+        return $"Viglipso {typeof(Support).Assembly.GetName().Version?.ToString(3)} • Windows {Environment.OSVersion.Version}"+Environment.NewLine+
             $"Tela {screen.Width} × {screen.Height} • Escala {owner.DeviceDpi*100/96}%"+Environment.NewLine+recent;
     }
 }

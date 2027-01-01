@@ -83,14 +83,14 @@ internal sealed partial class SettingsForm {
         void LoadTheme(string path){
             try{
                 ThemeProfile.Read(path,model);themeDirty.UnionWith([2,3,5]);picker.SelectedIndex=0;Rebuild();QueuePreview();
-            }catch(Exception e)when(e is IOException or JsonException or UnauthorizedAccessException){MessageBox.Show(this,"Confira se o arquivo é um tema válido do Painel Desktop.");}
+            }catch(Exception e)when(e is IOException or JsonException or UnauthorizedAccessException){MessageBox.Show(this,"Confira se o arquivo é um tema válido do Viglipso.");}
         }
         tools.Controls.Add(Button("Importar…",()=>{
-            using var dlg=new OpenFileDialog{Filter="Tema do Painel Desktop|*.json"};
+            using var dlg=new OpenFileDialog{Filter="Tema do Viglipso|*.json"};
             if(dlg.ShowDialog(this)==DialogResult.OK)LoadTheme(dlg.FileName);
         }));
         tools.Controls.Add(Button("Exportar…",()=>{
-            using var dlg=new SaveFileDialog{FileName="Meu tema.json",Filter="Tema do Painel Desktop|*.json",DefaultExt="json"};
+            using var dlg=new SaveFileDialog{FileName="Meu tema.json",Filter="Tema do Viglipso|*.json",DefaultExt="json"};
             if(dlg.ShowDialog(this)!=DialogResult.OK)return;
             try{File.WriteAllText(dlg.FileName,JsonSerializer.Serialize(ThemeProfile.From(model),new JsonSerializerOptions{WriteIndented=true}));}
             catch(Exception e)when(e is IOException or UnauthorizedAccessException){MessageBox.Show(this,e.Message);}

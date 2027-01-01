@@ -5,7 +5,7 @@ using System.Runtime.InteropServices;
 using Timer=System.Windows.Forms.Timer;
 
 internal sealed partial class DesktopBar : Form {
-    record Hit(RectangleF Area,string Hint,Action? Action,bool IsShortcut=false,bool IsMedia=false,bool IsSound=false);
+    record Hit(RectangleF Area,string Hint,Action? Action,bool IsShortcut=false,bool IsMedia=false,bool IsSound=false,string? Sensor=null);
     record Card(string Key,float Width,Shortcut[] Items,Reading? Reading);
     readonly EventWaitHandle configureEvent;
     readonly Sampler sampler=new();
@@ -65,12 +65,12 @@ internal sealed partial class DesktopBar : Form {
             }));}catch(InvalidOperationException) when(IsDisposed||Disposing||!IsHandleCreated){}
         };
         saved=config.Clone();current=config;
-        Text="Painel Desktop";FormBorderStyle=FormBorderStyle.None;StartPosition=FormStartPosition.Manual;
+        Text="Viglipso";FormBorderStyle=FormBorderStyle.None;StartPosition=FormStartPosition.Manual;
         ShowInTaskbar=false;Location=new Point(-32000,-32000);Size=new Size(1,1);
         menu.Items.Add("Personalizar painéis",null,(_,_)=>Configure());
         menu.Items.Add("Fechar painel",null,(_,_)=>Close());menu.Closed+=(_,_)=>ReleaseFocus();
         Icon=System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath) ?? SystemIcons.Application;
-        tray=new NotifyIcon{Icon=Icon,Text="Painel Desktop",ContextMenuStrip=menu,Visible=true};
+        tray=new NotifyIcon{Icon=Icon,Text="Viglipso",ContextMenuStrip=menu,Visible=true};
         tray.DoubleClick+=(_,_)=>Configure();
         MouseWheel+=AdjustSound;
         MouseMove+=(_,e)=>MovePointer(e.Location);
@@ -83,17 +83,21 @@ internal sealed partial class DesktopBar : Form {
             var activates=target?.Hint==pressed;
             pressed="";Capture=false;Render();
             var openGames=games;
+            if(quotaOpen&&target?.Action!=(Action)ToggleQuotas)ToggleQuotas();
             if(activates)target?.Action?.Invoke();
             // Clique em outra parte da barra: a biblioteca de jogos fecha depois de o clique valer.
             if(openGames!=null&&games==openGames)openGames.Close();
         };
         Shown+=(_,_)=>{Render();samples.Start();pointerWatch.Start();PinToDesktop();_=Sample();};
+        quotaTimer.Tick+=(_,_)=>AnimateQuotas();
         pointerWatch.Tick+=(_,_)=>{
             var point=Cursor.Position;
+            if(quotaOpen&&!Capture&&MouseButtons==MouseButtons.Left&&WindowFromPoint(point)!=Handle)ToggleQuotas();
             if(WindowFromPoint(point)==Handle)MovePointer(PointToClient(point));
             else if((hovered.Length!=0||cover)&&!Capture)MovePointer(new Point(-1,-1));
         };
-        samples.Tick+=(_,_)=>{WeatherTick();if(configureEvent.WaitOne(0))Configure();if(current.Visiveis["Som"])sound=audio.Read();_=Sample();};
+        samples.Tick+=(_,_)=>{ScanGames();if(quotaOpen&&Environment.TickCount64-quotaChecked>60000)RefreshQuotas();WeatherTick();if(configureEvent.WaitOne(0))Configure();if(current.Visiveis["Som"])sound=audio.Read();_=Sample();};
+        sensorTimer.Tick+=(_,_)=>AnimateSensor();
         shortcutMotion.Tick+=(_,_)=>AnimateShortcuts();
         motion.Tick+=(_,_)=>{
             if(IsDisposed)return;
@@ -227,7 +231,7 @@ internal sealed partial class DesktopBar : Form {
         catch(Exception e) when(e is IOException or UnauthorizedAccessException){}
     }
     void UpdateMotion(){
-        
+
         bool active=current.Visiveis["Spotify"] &&
             (spotify.State.Playing || (hoverStart!=0&&!cover&&spotify.State.Ready));
         if(active&&!motion.Enabled)motion.Start();
@@ -251,6 +255,7 @@ internal sealed partial class DesktopBar : Form {
     }
     void MovePointer(Point location){
         var hit=At(location);
+        TrackSensor(hit?.Sensor);
         if(hit?.IsSound!=true)soundWheel=default;
         var text=hit?.Hint??"";
         SetActiveShortcut(hit?.IsShortcut==true?text:"");
@@ -273,7 +278,7 @@ internal sealed partial class DesktopBar : Form {
         if(!insideMedia)hoverStart=0;
         else if(hoverStart==0)hoverStart=Stopwatch.GetTimestamp();
 
-        if(hit!=null && text.Length>0 && text!="Spotify" && text!="CPU" && text!="GPU" && !hit.IsShortcut && (!hit.IsMedia || !cover)){
+        if(hit!=null && hit.Sensor==null && text.Length>0 && text!="Spotify" && text!="CPU" && text!="GPU" && !hit.IsShortcut && (!hit.IsMedia || !cover)){
             var offset=new Point((int)(hit.Area.Left*ratio),(int)((hit.Area.Bottom+5)*ratio));
             tips.Show(text,this,offset,3000);
         }
@@ -374,9 +379,9 @@ internal sealed partial class DesktopBar : Form {
             else if(id=="Som")cards.Add(new(id,98,[],null));
             else{
                 var data=values.GetValueOrDefault(id);
-                if(id=="Bateria" && data?.Devices is not {Length:>0})continue;
-                float width=id switch{"CPU"=>216,"GPU"=>220,"Memoria"=>142,"Disco"=>264,"Rede"=>205,
-                    "Codex"=>142,"Bateria"=>12+76*data!.Devices!.Length,_=>140};
+                if(id=="Bateria" && data?.Devices is not {Length:>0})data=LocalBatteries.Pending;
+                float width=SensorWidth(id)>0 ? 42+(id==expandedSensor?sensorExtra:0) : id switch{"Rede"=>205,
+                    "Codex"=>162,"Bateria"=>12+76*data!.Devices!.Length,_=>140};
                 cards.Add(new(id,width,[],data));
             }
         }
@@ -390,14 +395,21 @@ internal sealed partial class DesktopBar : Form {
         const float height=42;
         float pad=Math.Max(28,(float)(current.Alcance+Math.Max(Math.Abs(current.SombraHorizontal),Math.Abs(current.Distancia))+3));
         float total=(float)(list.Sum(c=>c.Width)+Math.Max(0,list.Count-1)*current.Espaco);
-        ratio=Math.Min((float)current.Tamanho*dpi,area.Width/Math.Max(1,total+2*pad));
+        float extra=list.Any(c=>c.Key==expandedSensor)?sensorExtra:0;
+        float compact=total-extra;
+        float reserve=Math.Max(0,list.Select(c=>SensorWidth(c.Key)).DefaultIfEmpty().Max()-42);
+        ratio=Math.Min((float)current.Tamanho*dpi,area.Width/Math.Max(1,compact+reserve+2*pad));
         if(ratio<=0)return;
-        float hoverHeight=cover?126:0;
+        quotaAnchor=RectangleF.Empty;
+        float hoverHeight=Math.Max(cover?126:0,quotaOpen||quotaProgress>0?QuotaHeight+8:0);
         int width=Math.Max(1,(int)Math.Ceiling((total+2*pad)*ratio));
         int layerHeight=Math.Max(1,(int)Math.Ceiling((height+2*pad+hoverHeight)*ratio));
-        var x=current.Posicao switch{"Esquerda"=>area.Left-18*ratio,"Direita"=>area.Right-width+18*ratio,_=>area.Left+(area.Width-width)/2f};
+        // Reserve room to the right so expanding a sensor never moves its icon.
+        int restingWidth=(int)Math.Ceiling((compact+2*pad)*ratio);
+        int maxWidth=(int)Math.Ceiling((compact+reserve+2*pad)*ratio);
+        var x=current.Posicao switch{"Esquerda"=>area.Left-18*ratio,"Direita"=>area.Right-maxWidth+18*ratio,_=>area.Left+(area.Width-restingWidth)/2f};
         x+=(float)current.Deslocamento*dpi;
-        x=Math.Clamp(x,area.Left-24*ratio,Math.Max(area.Left-24*ratio,area.Right-width+24*ratio));
+        x=Math.Clamp(x,area.Left-24*ratio,Math.Max(area.Left-24*ratio,area.Right-maxWidth+24*ratio));
         int top=area.Top+(int)Math.Round(current.Topo*dpi-pad*ratio);
         using(var g=layer.Begin(width,layerHeight)){    
             g.SmoothingMode=SmoothingMode.AntiAlias;
@@ -418,9 +430,11 @@ internal sealed partial class DesktopBar : Form {
                 else if(card.Key=="Spotify")DrawSpotify(g,box,ink);
                 else if(card.Key=="Clima")DrawWeather(g,box,ink);
                 else if(card.Key=="Som")DrawSound(g,box,ink);
+                else if(SensorWidth(card.Key)>0)DrawSensor(g,box,card,ink);
                 else DrawReading(g,box,card.Key,card.Reading,ink);
                 leftEdge+=card.Width+(float)current.Espaco;
             }
+            DrawQuotas(g,width/ratio,fill,Legible(fill,preferred));
         }
         layerPosition=new((int)Math.Round(x),top);
 
@@ -494,6 +508,90 @@ internal sealed partial class DesktopBar : Form {
         using var bevelPen=new Pen(bevel,.85f);
         g.DrawPath(bevelPen,innerPath);
     }
+    readonly Timer sensorTimer=new(){Interval=16};
+    string? expandedSensor,sensorTarget;
+    long sensorStart;
+    float sensorExtra,sensorFrom;
+
+    float SensorWidth(string key)=>key switch{
+        "CPU"=>250+(current.GraficosAoPassar?76:0),
+        "GPU"=>254+(current.GraficosAoPassar?76:0),
+        "Memoria"=>176,"Disco"=>298,_=>0
+    };
+    void TrackSensor(string? key){
+        if(key==sensorTarget)return;
+        sensorTarget=key;
+        sensorFrom=sensorExtra;
+        sensorStart=Stopwatch.GetTimestamp();
+        sensorTimer.Start();
+    }
+    void AnimateSensor(){
+        var elapsed=Stopwatch.GetElapsedTime(sensorStart).TotalMilliseconds;
+        if(elapsed<(sensorTarget==null?110:140))return;
+        if(sensorTarget!=null)expandedSensor=sensorTarget;
+        float target=sensorTarget==null?0:SensorWidth(sensorTarget)-42;
+        float t=SystemInformation.IsMenuAnimationEnabled
+            ?Math.Clamp((float)((elapsed-(sensorTarget==null?110:140))/220),0,1):1;
+        sensorExtra=target+(sensorFrom-target)*MathF.Pow(1-t,3);
+        if(t>=1){sensorTimer.Stop();expandedSensor=sensorTarget;}
+        Render();
+    }
+    static int HeatLevel(string key,double? temp,double? secondary){
+        static int Level(double? value,int warm,int hot)=>value>=hot?2:value>=warm?1:0;
+        return key switch{
+            "CPU"=>Math.Max(Level(temp,80,90),Level(secondary,80,90)),
+            "GPU"=>Math.Max(Level(temp,75,85),Level(secondary,90,100)),
+            "Disco"=>Level(temp,60,70),_=>0
+        };
+    }
+    void DrawSensor(Graphics g,RectangleF box,Card card,Color ink){
+        string key=card.Key;
+        var data=card.Reading;
+        hits.Add(new(box,key,null,Sensor:key));
+        int heat=HeatLevel(key,data?.Temperature,data?.Secondary);
+        bool light=ink.GetBrightness()<.4f;
+        Color accent=heat switch{
+            2=>light?Color.DarkRed:Color.FromArgb(255,81,85),
+            1=>light?Color.FromArgb(173,72,0):orange,
+            _=>key switch{
+                "CPU"=>light?Color.DarkBlue:blue,"GPU"=>light?Color.DarkGreen:green,
+                "Memoria"=>light?Color.DarkGoldenrod:Color.FromArgb(255,227,88),
+                _=>light?Color.Teal:pale
+            }
+        };
+        var state=g.Save();
+        g.TranslateTransform(box.X+21,box.Y+21);
+        using var p=new Pen(accent,1.65f){LineJoin=LineJoin.Round,StartCap=LineCap.Round,EndCap=LineCap.Round};
+        if(heat>0)g.DrawEllipse(p,-18,-18,36,36);
+        switch(key){
+            case "CPU":
+                g.DrawRectangle(p,-7,-7,14,14);g.DrawRectangle(p,-3,-3,6,6);
+                for(int i=-4;i<=4;i+=4){
+                    g.DrawLine(p,i,-10,i,-7);g.DrawLine(p,i,7,i,10);
+                    g.DrawLine(p,-10,i,-7,i);g.DrawLine(p,7,i,10,i);
+                }
+                break;
+            case "GPU":
+                g.DrawRectangle(p,-10,-6,20,12);g.DrawEllipse(p,-7,-3,6,6);
+                g.DrawLine(p,3,-2,7,-2);g.DrawLine(p,3,2,7,2);g.DrawLine(p,-6,9,3,9);
+                break;
+            case "Memoria":
+                g.DrawRectangle(p,-10,-6,20,11);
+                for(int i=-6;i<=6;i+=4){g.DrawLine(p,i,-2,i,1);g.DrawLine(p,i,5,i,8);}
+                break;
+            case "Disco":
+                g.DrawLines(p,new PointF[]{new(-10,1),new(-7,-7),new(7,-7),new(10,1)});
+                g.DrawRectangle(p,-10,1,20,6);g.DrawLine(p,-6,4,-5,4);g.DrawLine(p,-2,4,-1,4);
+                break;
+        }
+        g.Restore(state);
+        if(box.Width<=48)return;
+        state=g.Save();
+        g.SetClip(new RectangleF(box.X+42,box.Y,box.Width-48,box.Height),CombineMode.Intersect);
+        float detailWidth=SensorWidth(key)-34-(current.GraficosAoPassar && key is "CPU" or "GPU"?76:0);
+        DrawReading(g,new(box.X+34,box.Y,detailWidth,box.Height),key,data,ink);
+        g.Restore(state);
+    }
     void DrawReading(Graphics g,RectangleF box,string key,Reading? reading,Color ink){
         bool light=ink.GetBrightness()<.4f;
         var blue=light?Color.FromArgb(15,76,151):DesktopBar.blue;
@@ -506,15 +604,15 @@ internal sealed partial class DesktopBar : Form {
         switch(key){
             case "CPU":
             case "GPU":
-                if(current.GraficosAoPassar)hits.Add(new(box,key,null));
-                if(current.GraficosAoPassar && hovered==key && usageHistory[key].Count>1){
+
+                if(current.GraficosAoPassar && usageHistory[key].Count>1){
                     var history=usageHistory[key];
                     var color=key=="CPU"?blue:green;
-                    var left=area.X+76;
-                    var width=area.Right-left;
+                    var left=area.Right+6;
+                    const float width=65;
                     using var pen=new Pen(color,1.6f){LineJoin=LineJoin.Round};
                     using var grid=new Pen(Color.FromArgb(55,ink));
-                    g.DrawLine(grid,left,area.Y+20,area.Right,area.Y+20);
+                    g.DrawLine(grid,left,area.Y+20,left+width,area.Y+20);
                     int index=0;
                     PointF last=default;
                     foreach(int value in history){
@@ -524,8 +622,7 @@ internal sealed partial class DesktopBar : Form {
                     }
                     using var dot=new SolidBrush(color);
                     g.FillEllipse(dot,last.X-2,last.Y-2,4,4);
-                    DrawText(g,key,bold,color,new(area.X,area.Y,33,area.Height));
-                    Write(0,34,37,ink);return;
+
                 }
                 DrawText(g,key,bold,key=="CPU"?blue:green,new(area.X,area.Y,33,area.Height));
                 Write(0,34,37,ink);
@@ -544,12 +641,18 @@ internal sealed partial class DesktopBar : Form {
             case "Disco":
                 Ring(g,new(area.X,area.Y+7,26,26),reading?.Ring,blue,"C:\\",ink);
                 Write(0,33,52,ink);Write(1,85,74,pale);Write(2,160,77,pale);
-                hits.Add(new(box,reading?.Ring is int used?$"Disco C: {used}% usado":"Disco C:",null));return;
+                return;
             case "Rede":
                 Write(0,0,88,ink);Write(1,94,86,ink);return;
             case "Codex":
                 Ring(g,new(area.X,area.Y+7,26,26),reading?.Ring,violet,"C",ink);
-                Write(0,34,90,ink);hits.Add(new(box,"Saldo do Codex. 7d indica o limite semanal.",null));return;
+                quotaAnchor=box;
+                Write(0,34,102,ink);
+                using(var pen=new Pen(ink,1.6f)){
+                    float cy=box.Top+21, cx=box.Right-10, sign=quotaOpen?-1:1;
+                    g.DrawLines(pen,new PointF[]{new(cx-4,cy-2*sign),new(cx,cy+2*sign),new(cx+4,cy-2*sign)});
+                }
+                hits.Add(new(box,(text.Length>1?text[1]:"Aguardando dados da cota de 5h do Codex.")+" Clique para ver os limites do T3 Code.",ToggleQuotas));return;
             case "Bateria":
                 if(reading?.Devices is {} devices)DrawBatteries(g,box,devices,ink);
                 return;
@@ -714,7 +817,7 @@ internal sealed partial class DesktopBar : Form {
     }
     protected override void Dispose(bool disposing){
         if(disposing){
-            games?.Close();samples.Dispose();motion.Dispose();pointerWatch.Dispose();shortcutMotion.Dispose();tray.Visible=false;tray.Dispose();menu.Dispose();tips.Dispose();
+            games?.Close();quotaTimer.Dispose();samples.Dispose();motion.Dispose();pointerWatch.Dispose();sensorTimer.Dispose();shortcutMotion.Dispose();tray.Visible=false;tray.Dispose();menu.Dispose();tips.Dispose();
             foreach(var b in icons.Values)b?.Dispose();
             soundPanel?.Close();audio.Dispose();spotify.Dispose();sampler.Dispose();shadows.Dispose();layer.Dispose();
             foreach(var halo in batteryHalos.Values)halo.Dispose();batteryHalos.Clear();
